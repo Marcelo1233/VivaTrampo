@@ -1,0 +1,338 @@
+const POR_PAGINA = 12;
+const CHAVE_ESTADO = "vivatrampo-estado-v1";
+
+const ROTULOS_TIPO = { emprego: "Vaga", projeto: "Projeto", parceria: "Parceria" };
+const ROTULOS_CATEGORIA = {
+  programacao: "Programação",
+  administrativo: "Administrativo",
+  atendimento: "Atendimento",
+  social_media: "Social media",
+  video: "Vídeo",
+  trafego_pago: "Tráfego pago",
+  design: "Design",
+  conteudo: "Conteúdo",
+  vendas: "Vendas",
+  outros: "Outros"
+};
+
+let oportunidades = [];
+let pagina = 1;
+let estado = carregarEstado();
+
+const els = {
+  busca: document.getElementById("campoBusca"),
+  formBusca: document.getElementById("formBusca"),
+  tipo: document.getElementById("filtroTipo"),
+  categoria: document.getElementById("filtroCategoria"),
+  fonte: document.getElementById("filtroFonte"),
+  status: document.getElementById("filtroStatus"),
+  ordenacao: document.getElementById("ordenacao"),
+  grade: document.getElementById("grade"),
+  vazio: document.getElementById("vazio"),
+  paginacao: document.getElementById("paginacao"),
+  resumo: document.getElementById("resumoResultados"),
+  chips: document.getElementById("chipsCategorias"),
+  resultados: document.getElementById("resultados")
+};
+
+function carregarEstado() {
+  try {
+    return JSON.parse(localStorage.getItem(CHAVE_ESTADO)) || {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function salvarEstado() {
+  localStorage.setItem(CHAVE_ESTADO, JSON.stringify(estado));
+}
+
+function estadoDe(item) {
+  return estado[item.url] || {};
+}
+
+function atualizarEstado(item, mudancas) {
+  estado[item.url] = Object.assign({}, estadoDe(item), mudancas);
+  salvarEstado();
+}
+
+function escapar(texto) {
+  return String(texto || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function normalizar(texto) {
+  return String(texto || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+function formatarPrazo(prazo) {
+  if (!prazo) return "";
+  const partes = prazo.split("-");
+  if (partes.length !== 3) return prazo;
+  return "Prazo: " + partes[2] + "/" + partes[1] + "/" + partes[0];
+}
+
+function preencherSelect(select, valores, rotulos) {
+  valores.forEach(function (valor) {
+    const opcao = document.createElement("option");
+    opcao.value = valor;
+    opcao.textContent = (rotulos && rotulos[valor]) || valor;
+    select.appendChild(opcao);
+  });
+}
+
+function montarChips(categorias) {
+  const todas = document.createElement("button");
+  todas.type = "button";
+  todas.className = "chip ativo";
+  todas.textContent = "Todas as áreas";
+  todas.dataset.categoria = "";
+  els.chips.appendChild(todas);
+  categorias.forEach(function (categoria) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip";
+    chip.textContent = ROTULOS_CATEGORIA[categoria] || categoria;
+    chip.dataset.categoria = categoria;
+    els.chips.appendChild(chip);
+  });
+  els.chips.addEventListener("click", function (evento) {
+    const chip = evento.target.closest(".chip");
+    if (!chip) return;
+    els.categoria.value = chip.dataset.categoria;
+    pagina = 1;
+    renderizar();
+  });
+}
+
+function sincronizarChips() {
+  els.chips.querySelectorAll(".chip").forEach(function (chip) {
+    chip.classList.toggle("ativo", chip.dataset.categoria === els.categoria.value);
+  });
+  document.querySelectorAll("[data-bloco-tipo]").forEach(function (bloco) {
+    bloco.classList.toggle("ativo", bloco.dataset.blocoTipo === els.tipo.value && els.tipo.value !== "");
+  });
+}
+
+function filtrar() {
+  const termo = normalizar(els.busca.value.trim());
+  const tipo = els.tipo.value;
+  const categoria = els.categoria.value;
+  const fonte = els.fonte.value;
+  const status = els.status.value;
+
+  let lista = oportunidades.filter(function (item) {
+    const pessoal = estadoDe(item);
+    if (status !== "descartadas" && pessoal.descartada) return false;
+    if (tipo && item.tipo !== tipo) return false;
+    if (categoria && item.categoria !== categoria) return false;
+    if (fonte && item.fonte !== fonte) return false;
+    if (status === "nao-vistas" && pessoal.vista) return false;
+    if (status === "vistas" && !pessoal.vista) return false;
+    if (status === "favoritas" && !pessoal.favorita) return false;
+    if (status === "candidatadas" && !pessoal.candidatada) return false;
+    if (status === "descartadas" && !pessoal.descartada) return false;
+    if (termo) {
+      const texto = normalizar([item.titulo, item.empresa, item.fonte, item.requisitos, ROTULOS_CATEGORIA[item.categoria] || item.categoria].join(" "));
+      const palavras = termo.split(/\s+/);
+      if (!palavras.every(function (p) { return texto.includes(p); })) return false;
+    }
+    return true;
+  });
+
+  const ordem = els.ordenacao.value;
+  lista.sort(function (a, b) {
+    if (ordem === "titulo") return a.titulo.localeCompare(b.titulo, "pt-BR");
+    if (ordem === "remuneracao") {
+      const diferenca = (b.remuneracao ? 1 : 0) - (a.remuneracao ? 1 : 0);
+      return diferenca !== 0 ? diferenca : b.id - a.id;
+    }
+    if (ordem === "prazo") {
+      if (a.prazo && b.prazo) return a.prazo.localeCompare(b.prazo);
+      if (a.prazo) return -1;
+      if (b.prazo) return 1;
+      return b.id - a.id;
+    }
+    return b.id - a.id;
+  });
+
+  return lista;
+}
+
+function cardHtml(item) {
+  const pessoal = estadoDe(item);
+  const empresaFonte = [item.empresa, item.fonte].filter(Boolean).join(" · ");
+  const meta = [ROTULOS_CATEGORIA[item.categoria] || item.categoria, "Home office", formatarPrazo(item.prazo)].filter(Boolean).join(" · ");
+  return (
+    '<article class="card' + (pessoal.vista ? " vista" : "") + '" data-url="' + escapar(item.url) + '">' +
+      '<div class="card-topo"><span class="tipo tipo-' + escapar(item.tipo) + '">' + escapar(ROTULOS_TIPO[item.tipo] || item.tipo) + "</span>" +
+      (pessoal.vista ? '<span class="selo-vista">Vista</span>' : "") + "</div>" +
+      "<h3>" + escapar(item.titulo) + "</h3>" +
+      (empresaFonte ? '<p class="card-empresa">' + escapar(empresaFonte) + "</p>" : "") +
+      (item.remuneracao ? '<p class="card-remuneracao">' + escapar(item.remuneracao) + "</p>" : "") +
+      (item.requisitos ? '<p class="card-requisitos">' + escapar(item.requisitos) + "</p>" : "") +
+      '<p class="card-meta">' + escapar(meta) + "</p>" +
+      '<div class="card-acoes">' +
+        '<a class="ver" href="' + escapar(item.url) + '" target="_blank" rel="noopener noreferrer">Ver oportunidade</a>' +
+        '<button type="button" class="acao' + (pessoal.favorita ? " ativa" : "") + '" data-acao="favorita">' + (pessoal.favorita ? "Favoritada" : "Favoritar") + "</button>" +
+        '<button type="button" class="acao' + (pessoal.candidatada ? " ativa" : "") + '" data-acao="candidatada">' + (pessoal.candidatada ? "Candidatei" : "Já me candidatei") + "</button>" +
+        '<button type="button" class="acao' + (pessoal.descartada ? " ativa" : "") + '" data-acao="descartada">' + (pessoal.descartada ? "Restaurar" : "Descartar") + "</button>" +
+      "</div>" +
+    "</article>"
+  );
+}
+
+function renderizarPaginacao(totalPaginas) {
+  if (totalPaginas <= 1) {
+    els.paginacao.innerHTML = "";
+    return;
+  }
+  let html = '<button type="button" data-pagina="anterior"' + (pagina === 1 ? " disabled" : "") + ">Anterior</button>";
+  const paginas = [];
+  for (let i = 1; i <= totalPaginas; i++) {
+    if (i === 1 || i === totalPaginas || Math.abs(i - pagina) <= 1) paginas.push(i);
+    else if (paginas[paginas.length - 1] !== "…") paginas.push("…");
+  }
+  paginas.forEach(function (p) {
+    if (p === "…") html += '<span class="reticencias">…</span>';
+    else html += '<button type="button" data-pagina="' + p + '"' + (p === pagina ? ' class="atual" aria-current="page"' : "") + ">" + p + "</button>";
+  });
+  html += '<button type="button" data-pagina="proxima"' + (pagina === totalPaginas ? " disabled" : "") + ">Próxima</button>";
+  els.paginacao.innerHTML = html;
+}
+
+function renderizar() {
+  sincronizarChips();
+  const lista = filtrar();
+  const totalPaginas = Math.max(1, Math.ceil(lista.length / POR_PAGINA));
+  if (pagina > totalPaginas) pagina = totalPaginas;
+  const inicio = (pagina - 1) * POR_PAGINA;
+  const daPagina = lista.slice(inicio, inicio + POR_PAGINA);
+
+  els.grade.innerHTML = daPagina.map(cardHtml).join("");
+  els.vazio.hidden = lista.length !== 0;
+  if (lista.length === 0) {
+    els.resumo.textContent = "Nenhuma oportunidade encontrada.";
+  } else {
+    els.resumo.textContent = "Mostrando " + (inicio + 1) + " a " + (inicio + daPagina.length) + " de " + lista.length + (lista.length === 1 ? " oportunidade." : " oportunidades.");
+  }
+  renderizarPaginacao(totalPaginas);
+}
+
+function irParaResultados() {
+  els.resultados.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function definirTipo(tipo) {
+  els.tipo.value = tipo;
+  pagina = 1;
+  renderizar();
+  irParaResultados();
+}
+
+function limparTudo() {
+  els.busca.value = "";
+  els.tipo.value = "";
+  els.categoria.value = "";
+  els.fonte.value = "";
+  els.status.value = "";
+  els.ordenacao.value = "recentes";
+  pagina = 1;
+  renderizar();
+}
+
+els.formBusca.addEventListener("submit", function (evento) {
+  evento.preventDefault();
+  pagina = 1;
+  renderizar();
+  irParaResultados();
+});
+els.busca.addEventListener("input", function () {
+  pagina = 1;
+  renderizar();
+});
+[els.tipo, els.categoria, els.fonte, els.status, els.ordenacao].forEach(function (select) {
+  select.addEventListener("change", function () {
+    pagina = 1;
+    renderizar();
+  });
+});
+document.getElementById("limparFiltros").addEventListener("click", limparTudo);
+document.getElementById("verTodas").addEventListener("click", function () {
+  limparTudo();
+  irParaResultados();
+});
+document.querySelectorAll("[data-nav-tipo]").forEach(function (botao) {
+  botao.addEventListener("click", function () { definirTipo(botao.dataset.navTipo); });
+});
+document.querySelectorAll("[data-bloco-tipo]").forEach(function (bloco) {
+  bloco.addEventListener("click", function () { definirTipo(bloco.dataset.blocoTipo); });
+});
+document.querySelectorAll("[data-busca]").forEach(function (botao) {
+  botao.addEventListener("click", function () {
+    els.busca.value = botao.dataset.busca;
+    pagina = 1;
+    renderizar();
+    irParaResultados();
+  });
+});
+
+els.grade.addEventListener("click", function (evento) {
+  const card = evento.target.closest(".card");
+  if (!card) return;
+  const item = oportunidades.find(function (o) { return o.url === card.dataset.url; });
+  if (!item) return;
+  const botaoAcao = evento.target.closest("[data-acao]");
+  if (botaoAcao) {
+    const campo = botaoAcao.dataset.acao;
+    const mudanca = {};
+    mudanca[campo] = !estadoDe(item)[campo];
+    atualizarEstado(item, mudanca);
+    renderizar();
+    return;
+  }
+  if (!estadoDe(item).vista) {
+    atualizarEstado(item, { vista: true });
+    renderizar();
+  }
+});
+
+els.paginacao.addEventListener("click", function (evento) {
+  const botao = evento.target.closest("[data-pagina]");
+  if (!botao || botao.disabled) return;
+  const destino = botao.dataset.pagina;
+  if (destino === "anterior") pagina -= 1;
+  else if (destino === "proxima") pagina += 1;
+  else pagina = Number(destino);
+  renderizar();
+  irParaResultados();
+});
+
+fetch("data.json")
+  .then(function (resposta) {
+    if (!resposta.ok) throw new Error("Falha ao carregar data.json");
+    return resposta.json();
+  })
+  .then(function (dados) {
+    oportunidades = dados;
+    const contagens = { emprego: 0, projeto: 0, parceria: 0, total: dados.length };
+    dados.forEach(function (item) { contagens[item.tipo] = (contagens[item.tipo] || 0) + 1; });
+    document.getElementById("totalTopo").textContent = contagens.total;
+    document.getElementById("totalHero").textContent = contagens.total;
+    document.getElementById("resumoHero").textContent = contagens.emprego + " vagas, " + contagens.projeto + " projetos e " + contagens.parceria + " parcerias";
+    document.querySelectorAll("[data-contagem]").forEach(function (el) {
+      el.textContent = contagens[el.dataset.contagem];
+    });
+    const categorias = Array.from(new Set(dados.map(function (i) { return i.categoria; }).filter(Boolean))).sort();
+    const fontes = Array.from(new Set(dados.map(function (i) { return i.fonte; }).filter(Boolean))).sort(function (a, b) { return a.localeCompare(b, "pt-BR"); });
+    preencherSelect(els.categoria, categorias, ROTULOS_CATEGORIA);
+    preencherSelect(els.fonte, fontes, null);
+    montarChips(categorias);
+    renderizar();
+  })
+  .catch(function () {
+    els.resumo.textContent = "Não foi possível carregar a lista agora. Recarregue a página.";
+  });

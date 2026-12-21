@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VivaTrampo: vaga home office sem pagar pra se candidatar</title>
+<meta name="description" content="Vagas, projetos e parcerias home office para iniciantes. Garimpagem diária, sem plataforma que cobra pra dar lance.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M6 22 32 6v16L20 34l12 24H20z' fill='%23064e2e'/%3E%3Cpath d='M32 6l26 16-12 12-14-12zM44 34l-12 24h12l8-16z' fill='%237ac70c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topo">
+  <div class="container topo-linha">
+    <a class="logo" href="#" aria-label="VivaTrampo, página inicial">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 22 32 6v16L20 34l12 24H20z" fill="#064e2e"/><path d="M32 6l26 16-12 12-14-12zM44 34l-12 24h12l8-16z" fill="#7ac70c"/></svg>
+      <span><strong class="logo-viva">Viva</strong><strong class="logo-trampo">Trampo</strong></span>
+    </a>
+    <span class="selo-home">Home office</span>
+    <nav class="nav" aria-label="Navegação principal">
+      <button type="button" data-nav-tipo="emprego">Vagas</button>
+      <button type="button" data-nav-tipo="projeto">Projetos</button>
+      <button type="button" data-nav-tipo="parceria">Parcerias</button>
+      <a href="#como-funciona">Como funciona</a>
+    </nav>
+    <span class="topo-total"><strong id="totalTopo">105</strong> oportunidades ativas</span>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div class="hero-texto">
+      <h1>Vaga home office <span class="sublinhado">sem pagar</span> pra se candidatar.</h1>
+      <p>Garimpamos postagens e vagas júnior todo dia de manhã. Nada de plataforma que cobra pra dar lance. O que passa de 7 dias sai da lista.</p>
+      <form class="busca" id="formBusca">
+        <label class="sr-only" for="campoBusca">Buscar oportunidade</label>
+        <input id="campoBusca" type="search" placeholder="Busque por cargo, empresa ou habilidade. Ex.: n8n, atendimento, FlutterFlow" autocomplete="off">
+        <button type="submit">Buscar</button>
+      </form>
+      <div class="atalhos">
+        <span>Buscas frequentes:</span>
+        <button type="button" data-busca="FlutterFlow">FlutterFlow</button>
+        <button type="button" data-busca="n8n">n8n</button>
+        <button type="button" data-busca="social media">social media</button>
+        <button type="button" data-busca="atendimento">atendimento</button>
+      </div>
+      <p class="hero-numeros"><strong id="totalHero">105</strong> oportunidades na lista hoje: <span id="resumoHero">78 vagas, 7 projetos e 20 parcerias</span>.</p>
+    </div>
+    <figure class="hero-foto">
+      <img src="https://images.pexels.com/photos/7595270/pexels-photo-7595270.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Mulher de blusa amarela trabalhando no laptop em casa" width="1200" height="627">
+    </figure>
+  </section>
+
+  <section class="blocos" aria-label="Tipos de oportunidade">
+    <button type="button" class="bloco" data-bloco-tipo="emprego">
+      <span class="bloco-icone" aria-hidden="true">▣</span>
+      <span><strong>Vagas CLT e PJ</strong><small><span data-contagem="emprego">78</span> abertas</small></span>
+    </button>
+    <button type="button" class="bloco" data-bloco-tipo="projeto">
+      <span class="bloco-icone" aria-hidden="true">▤</span>
+      <span><strong>Projetos por entrega</strong><small><span data-contagem="projeto">7</span> ativos</small></span>
+    </button>
+    <button type="button" class="bloco" data-bloco-tipo="parceria">
+      <span class="bloco-icone" aria-hidden="true">⬢</span>
+      <span><strong>Parcerias</strong><small><span data-contagem="parceria">20</span> pra começar</small></span>
+    </button>
+    <button type="button" class="bloco" data-bloco-tipo="">
+      <span class="bloco-icone" aria-hidden="true">◎</span>
+      <span><strong>Só para iniciantes</strong><small><span data-contagem="total">105</span> sem experiência</small></span>
+    </button>
+  </section>
+
+  <section class="resultados" id="resultados">
+    <div class="resultados-cabecalho">
+      <div>
+        <h2>Oportunidades em destaque</h2>
+        <p id="resumoResultados">Carregando a lista.</p>
+      </div>
+      <button type="button" class="link-botao" id="verTodas">Ver todas</button>
+    </div>
+
+    <div class="chips" id="chipsCategorias" aria-label="Filtrar por área"></div>
+
+    <div class="filtros">
+      <label>Tipo
+        <select id="filtroTipo">
+          <option value="">Todos</option>
+          <option value="emprego">Vagas</option>
+          <option value="projeto">Projetos</option>
+          <option value="parceria">Parcerias</option>
+        </select>
+      </label>
+      <label>Área
+        <select id="filtroCategoria"><option value="">Todas</option></select>
+      </label>
+      <label>Fonte
+        <select id="filtroFonte"><option value="">Todas</option></select>
+      </label>
+      <label>Minha lista
+        <select id="filtroStatus">
+          <option value="">Todas</option>
+          <option value="nao-vistas">Não vistas</option>
+          <option value="vistas">Já vistas</option>
+          <option value="favoritas">Favoritas</option>
+          <option value="candidatadas">Já me candidatei</option>
+          <option value="descartadas">Descartadas</option>
+        </select>
+      </label>
+      <label>Ordenar por
+        <select id="ordenacao">
+          <option value="recentes">Mais recentes</option>
+          <option value="remuneracao">Com remuneração primeiro</option>
+          <option value="prazo">Prazo mais perto</option>
+          <option value="titulo">Título de A a Z</option>
+        </select>
+      </label>
+      <button type="button" class="limpar" id="limparFiltros">Limpar filtros</button>
+    </div>
+
+    <div class="grade" id="grade"></div>
+    <p class="vazio" id="vazio" hidden>Nenhuma oportunidade com esses filtros. Tente limpar a busca ou trocar a área.</p>
+
+    <nav class="paginacao" id="paginacao" aria-label="Paginação das oportunidades"></nav>
+  </section>
+
+  <section class="como-funciona" id="como-funciona">
+    <h2>Como funciona</h2>
+    <div class="passos">
+      <article>
+        <strong>1. A gente garimpa</strong>
+        <p>Todo dia de manhã, procuramos vagas, projetos e parcerias em postagens, comentários e sites com candidatura gratuita.</p>
+      </article>
+      <article>
+        <strong>2. Você filtra e compara</strong>
+        <p>Use a busca e os filtros por tipo, área e fonte. Clique num card para marcar como visto e não perder o fio.</p>
+      </article>
+      <article>
+        <strong>3. Você fala direto com a fonte</strong>
+        <p>O botão de cada card abre o link original. Confirme os detalhes por lá e nunca pague taxa para participar de processo ou conseguir cliente.</p>
+      </article>
+    </div>
+    <p class="regra">Aqui ninguém paga pra trabalhar. Oportunidade com mais de 7 dias sai da lista para não virar museu de vaga vencida.</p>
+  </section>
+</main>
+
+<footer class="rodape">
+  <div class="container rodape-linha">
+    <span><strong>VivaTrampo</strong>: vagas, projetos e parcerias home office pra quem tá começando.</span>
+    <span>Atualizado todo dia. Lista com validade de 7 dias.</span>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
