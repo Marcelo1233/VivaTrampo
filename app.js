@@ -1,7 +1,7 @@
 const POR_PAGINA = 12;
 const CHAVE_ESTADO = "vivatrampo-estado-v1";
 
-const ROTULOS_TIPO = { emprego: "Vaga", projeto: "Projeto", parceria: "Parceria" };
+const ROTULOS_TIPO = { emprego: "Vaga", projeto: "Projeto", afiliado: "Afiliado", parceria: "Parceria" };
 const ROTULOS_CATEGORIA = {
   programacao: "Programação",
   administrativo: "Administrativo",
@@ -327,9 +327,9 @@ function preencherSelectPreservando(select, valores, rotulos) {
 
 function aplicarDados(dados) {
   oportunidades = dados;
-  const contagens = { emprego: 0, projeto: 0, parceria: 0, total: dados.length };
+  const contagens = { emprego: 0, projeto: 0, afiliado: 0, parceria: 0, total: dados.length };
   dados.forEach(function (item) { contagens[item.tipo] = (contagens[item.tipo] || 0) + 1; });
-  document.getElementById("resumoHero").textContent = contagens.emprego + " vagas, " + contagens.projeto + " projetos e " + contagens.parceria + " parcerias";
+  document.getElementById("resumoHero").textContent = contagens.emprego + " vagas, " + contagens.projeto + " projetos, " + contagens.afiliado + " afiliados e " + contagens.parceria + " parcerias";
   document.querySelectorAll("[data-contagem]").forEach(function (el) {
     el.textContent = contagens[el.dataset.contagem];
   });
