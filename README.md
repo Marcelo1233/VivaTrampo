@@ -25,3 +25,12 @@ python3 -m http.server 8000
 ```
 
 Depois abra http://localhost:8000 no navegador.
+
+## Publicar oportunidade
+
+A seção "Publicar oportunidade" envia o formulário para `/api/publicar`, que grava no Supabase com status `pendente` para análise antes de entrar na lista. Para ativar, configure na Vercel, em Settings, Environment Variables:
+
+- `SUPABASE_URL`: URL do projeto Supabase
+- `SUPABASE_SECRET_KEY`: chave secreta do Supabase, somente no servidor, nunca no código do site
+
+Depois de salvar as variáveis, faça um novo deploy.

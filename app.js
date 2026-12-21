@@ -398,3 +398,44 @@ document.getElementById("botaoAtualizar").addEventListener("click", function () 
 });
 
 carregarDados(false);
+
+document.getElementById("formPublicar").addEventListener("submit", function (evento) {
+  evento.preventDefault();
+  const form = evento.target;
+  const botao = document.getElementById("botaoPublicar");
+  const aviso = document.getElementById("avisoPublicar");
+  const dados = Object.fromEntries(new FormData(form).entries());
+  aviso.className = "form-aviso";
+  aviso.textContent = "";
+  if (!dados.titulo.trim() || !dados.empresa.trim() || !dados.contato.trim() || !dados.requisitos.trim()) {
+    aviso.className = "form-aviso erro";
+    aviso.textContent = "Preenche título, empresa, contato e descrição pra gente conseguir analisar.";
+    return;
+  }
+  botao.disabled = true;
+  botao.textContent = "Enviando...";
+  fetch("/api/publicar", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(dados)
+  })
+    .then(function (resposta) {
+      return resposta.json().catch(function () { return {}; }).then(function (corpo) {
+        if (!resposta.ok) throw new Error(corpo.erro || "Não deu pra enviar agora.");
+        return corpo;
+      });
+    })
+    .then(function () {
+      form.reset();
+      aviso.className = "form-aviso ok";
+      aviso.textContent = "Recebido. A gente confere e, se estiver tudo certo, entra na lista na próxima atualização.";
+    })
+    .catch(function (erro) {
+      aviso.className = "form-aviso erro";
+      aviso.textContent = erro.message + " Tenta de novo em alguns minutos.";
+    })
+    .then(function () {
+      botao.disabled = false;
+      botao.textContent = "Enviar para análise";
+    });
+});

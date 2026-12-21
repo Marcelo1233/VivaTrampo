@@ -25,6 +25,7 @@
       <button type="button" data-nav-tipo="projeto">Projetos</button>
       <button type="button" data-nav-tipo="parceria">Parcerias</button>
       <button type="button" id="navIniciantes">Pra iniciantes</button>
+      <a href="#publicar">Publicar oportunidade</a>
       <a href="#como-funciona">Como funciona</a>
     </nav>
   </div>
@@ -119,6 +120,68 @@
     <div class="grade" id="grade"></div>
     <p class="vazio" id="vazio" hidden>Nenhuma oportunidade com esses filtros. Tente limpar a busca ou trocar a área.</p>
     <nav class="paginacao" id="paginacao" aria-label="Paginação das oportunidades"></nav>
+  </section>
+
+  <section class="publicar" id="publicar">
+    <div class="publicar-texto">
+      <h2>Publicar oportunidade</h2>
+      <p>Tem vaga, projeto ou parceria home office pra quem tá começando? Publica aqui, de graça. A gente confere antes de entrar na lista, pra manter golpe e taxa escondida fora do site.</p>
+      <ul>
+        <li>Só home office, nível júnior, iniciante ou sem experiência.</li>
+        <li>Candidatura e contato sempre gratuitos. Nada de pagar pra trabalhar.</li>
+        <li>Depois de aprovada, fica na lista por 7 dias.</li>
+      </ul>
+    </div>
+    <form class="form-publicar" id="formPublicar" novalidate>
+      <div class="form-linha">
+        <label>Tipo
+          <select name="tipo" required>
+            <option value="emprego">Vaga de emprego</option>
+            <option value="projeto">Projeto</option>
+            <option value="parceria">Parceria</option>
+          </select>
+        </label>
+        <label>Área
+          <select name="categoria" required>
+            <option value="programacao">Programação</option>
+            <option value="administrativo">Administrativo</option>
+            <option value="atendimento">Atendimento</option>
+            <option value="social_media">Social media</option>
+            <option value="video">Vídeo</option>
+            <option value="trafego_pago">Tráfego pago</option>
+            <option value="design">Design</option>
+            <option value="conteudo">Conteúdo</option>
+            <option value="vendas">Vendas</option>
+            <option value="outros">Outros</option>
+          </select>
+        </label>
+      </div>
+      <label>Título da oportunidade
+        <input name="titulo" required maxlength="120" placeholder="Ex.: Desenvolvedor júnior home office">
+      </label>
+      <label>Empresa ou seu nome
+        <input name="empresa" required maxlength="80" placeholder="Ex.: Agência Exemplo">
+      </label>
+      <label>Link, e-mail ou WhatsApp para se candidatar
+        <input name="contato" required maxlength="200" placeholder="Ex.: https://suaempresa.com/vagas ou contato@empresa.com">
+      </label>
+      <div class="form-linha">
+        <label>Remuneração, se tiver
+          <input name="remuneracao" maxlength="80" placeholder="Ex.: R$ 2.500 por mês">
+        </label>
+        <label>Prazo, se tiver
+          <input name="prazo" type="date">
+        </label>
+      </div>
+      <label>Descrição e requisitos
+        <textarea name="requisitos" required maxlength="800" rows="4" placeholder="O que a pessoa vai fazer, o que precisa saber e como se candidatar de graça."></textarea>
+      </label>
+      <label class="campo-oculto" aria-hidden="true">Não preencha
+        <input name="site" tabindex="-1" autocomplete="off">
+      </label>
+      <button type="submit" class="botao-publicar" id="botaoPublicar">Enviar para análise</button>
+      <p class="form-aviso" id="avisoPublicar" role="status"></p>
+    </form>
   </section>
 
   <section class="como-funciona" id="como-funciona">
