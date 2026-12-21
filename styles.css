@@ -25,7 +25,6 @@ button{cursor:pointer}
 .logo-viva{color:#111}
 .logo-trampo{color:var(--verde)}
 .selo-home{border:1px solid var(--borda);border-radius:999px;padding:3px 11px;font-size:13px;color:var(--cinza);white-space:nowrap}
-.painel-privado{font-size:14px;color:var(--cinza);white-space:nowrap}
 .botao-contagem{margin-left:auto;border:0;border-radius:9px;background:var(--amarelo);color:#231a00;font-weight:800;padding:10px 16px;white-space:nowrap}
 .botao-contagem:hover{filter:brightness(.96)}
 .botao-contagem strong{font-variant-numeric:tabular-nums}
@@ -129,7 +128,6 @@ button{cursor:pointer}
 .logo-rodape svg{width:34px;height:34px}
 
 @media (max-width:900px){
-  .painel-privado{display:none}
   .hero{grid-template-columns:1fr;min-height:0}
   .hero-foto{min-height:0;aspect-ratio:16/9}
   .blocos{grid-template-columns:repeat(2,1fr)}
@@ -213,3 +211,47 @@ button{cursor:pointer}
 .publicar-cta p{margin:0;color:#2c3a30;line-height:1.55}
 .publicar-cta small{color:var(--cinza)}
 a.botao-publicar{text-decoration:none;display:inline-block}
+
+/* Perfil simples */
+.botao-perfil{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--borda);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;color:var(--verde-escuro);white-space:nowrap}
+.botao-perfil:hover{border-color:var(--verde);background:#eef7f1}
+.botao-perfil svg{width:19px;height:19px;fill:none;stroke:var(--verde);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+body.perfil-aberto{overflow:hidden}
+.perfil-fundo{position:fixed;inset:0;z-index:60;background:rgba(10,25,16,.55);display:grid;place-items:center;padding:16px}
+.perfil-fundo[hidden]{display:none}
+.perfil-painel{background:#fff;border-radius:14px;width:min(480px,100%);max-height:calc(100vh - 32px);overflow-y:auto;padding:24px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.perfil-cabecalho{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.perfil-cabecalho h2{margin:0;font-size:23px;letter-spacing:-.02em}
+.perfil-fechar{background:#fff;border:1px solid var(--borda);border-radius:999px;width:38px;height:38px;display:grid;place-items:center;flex:none}
+.perfil-fechar:hover{border-color:var(--verde)}
+.perfil-fechar svg{width:18px;height:18px;fill:none;stroke:var(--tinta);stroke-width:2.2;stroke-linecap:round}
+.perfil-intro{margin:4px 0 18px;color:var(--cinza);line-height:1.55}
+.perfil-nome{margin:2px 0 2px;font-size:21px;font-weight:800;color:var(--verde-escuro)}
+.perfil-detalhe{margin:0 0 16px;color:var(--cinza);font-size:14px}
+.perfil-listas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.perfil-listas button{display:grid;gap:1px;text-align:left;background:#fff;border:1px solid var(--borda);border-radius:10px;padding:14px 16px;color:var(--tinta)}
+.perfil-listas button:hover{border-color:var(--verde);background:#eef7f1}
+.perfil-listas strong{font-size:24px;color:var(--verde-escuro);font-variant-numeric:tabular-nums;line-height:1.1}
+.perfil-listas span{font-weight:700;font-size:14px}
+.perfil-listas small{color:var(--verde);font-weight:700;font-size:13px}
+.perfil-aviso{margin:16px 0 0;color:var(--cinza);font-size:13px;line-height:1.5}
+#perfilForm{display:flex;flex-direction:column;gap:13px}
+#perfilForm[hidden],#perfilResumo[hidden]{display:none}
+#perfilForm label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
+#perfilForm input,#perfilForm select{border:1px solid var(--borda);border-radius:9px;padding:11px 12px;font:inherit;font-weight:400;background:#fff;width:100%}
+#perfilForm input:focus,#perfilForm select:focus{outline:2px solid var(--verde);outline-offset:1px;border-color:var(--verde)}
+.perfil-erro{margin:0;color:#b3261e;font-weight:700;font-size:14px}
+.perfil-acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#perfilForm .perfil-acoes{margin-top:4px}
+.perfil-salvar{border:0;border-radius:9px;background:var(--verde);color:#fff;font-weight:800;padding:13px 20px;font-size:15px}
+.perfil-salvar:hover{background:var(--verde-escuro)}
+.perfil-secundario{background:#fff;border:1px solid var(--borda);border-radius:9px;padding:12px 16px;font-weight:700;color:var(--verde-escuro)}
+.perfil-secundario:hover{border-color:var(--verde)}
+.perfil-apagar{background:#fff;border:1px solid #e3b7b3;border-radius:9px;padding:12px 16px;font-weight:700;color:#b3261e;margin-left:auto}
+.perfil-apagar:hover{border-color:#b3261e}
+@media (max-width:620px){
+  .botao-perfil{padding:7px 11px;font-size:13px}
+  .perfil-fundo{padding:10px;place-items:end center}
+  .perfil-painel{padding:20px 16px;border-radius:14px 14px 10px 10px;max-height:calc(100vh - 20px)}
+  .perfil-apagar{margin-left:0}
+}

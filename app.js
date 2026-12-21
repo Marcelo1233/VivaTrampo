@@ -397,5 +397,149 @@ document.getElementById("botaoAtualizar").addEventListener("click", function () 
   carregarDados(true);
 });
 
-carregarDados(false);
+/* Perfil simples, salvo só neste navegador */
+const CHAVE_PERFIL = "vivatrampo-perfil";
+let perfil = carregarPerfil();
+let ultimoFocoPerfil = null;
 
+function carregarPerfil() {
+  try {
+    const salvo = JSON.parse(localStorage.getItem(CHAVE_PERFIL));
+    return salvo && salvo.nome ? salvo : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function primeiroNome(nome) {
+  return String(nome || "").trim().split(/\s+/)[0] || "Meu perfil";
+}
+
+function atualizarBotaoPerfil() {
+  document.getElementById("textoPerfil").textContent = perfil ? primeiroNome(perfil.nome) : "Meu perfil";
+}
+
+function contagensPessoais() {
+  const contagens = { favorita: 0, candidatada: 0, vista: 0, descartada: 0 };
+  oportunidades.forEach(function (item) {
+    const pessoal = estadoDe(item);
+    Object.keys(contagens).forEach(function (campo) {
+      if (pessoal[campo]) contagens[campo] += 1;
+    });
+  });
+  return contagens;
+}
+
+function mostrarResumoPerfil() {
+  document.getElementById("perfilForm").hidden = true;
+  document.getElementById("perfilResumo").hidden = false;
+  document.getElementById("perfilTitulo").textContent = "Meu perfil";
+  document.getElementById("perfilNomeResumo").textContent = perfil.nome;
+  const detalhes = [];
+  if (perfil.area) detalhes.push("Área de interesse: " + (ROTULOS_CATEGORIA[perfil.area] || perfil.area));
+  if (perfil.procura) detalhes.push("Procura: " + perfil.procura);
+  if (perfil.email) detalhes.push(perfil.email);
+  document.getElementById("perfilDetalheResumo").textContent = detalhes.join(" · ");
+  const contagens = contagensPessoais();
+  document.querySelectorAll("[data-perfil-contagem]").forEach(function (el) {
+    el.textContent = contagens[el.dataset.perfilContagem];
+  });
+}
+
+function mostrarFormularioPerfil(editando) {
+  document.getElementById("perfilResumo").hidden = true;
+  document.getElementById("perfilForm").hidden = false;
+  document.getElementById("perfilTitulo").textContent = editando ? "Editar perfil" : "Criar meu perfil";
+  document.getElementById("perfilNome").value = editando && perfil ? perfil.nome : "";
+  document.getElementById("perfilEmail").value = editando && perfil ? (perfil.email || "") : "";
+  document.getElementById("perfilArea").value = editando && perfil ? (perfil.area || "") : "";
+  document.getElementById("perfilProcura").value = editando && perfil ? (perfil.procura || "") : "";
+  document.getElementById("perfilCancelar").hidden = !editando;
+  document.getElementById("perfilErro").hidden = true;
+}
+
+function abrirPerfil() {
+  ultimoFocoPerfil = document.activeElement;
+  document.getElementById("perfilFundo").hidden = false;
+  document.body.classList.add("perfil-aberto");
+  if (perfil) mostrarResumoPerfil();
+  else mostrarFormularioPerfil(false);
+  const alvo = perfil ? document.getElementById("perfilFechar") : document.getElementById("perfilNome");
+  alvo.focus();
+}
+
+function fecharPerfil() {
+  document.getElementById("perfilFundo").hidden = true;
+  document.body.classList.remove("perfil-aberto");
+  if (ultimoFocoPerfil && ultimoFocoPerfil.focus) ultimoFocoPerfil.focus();
+}
+
+document.getElementById("botaoPerfil").addEventListener("click", abrirPerfil);
+document.getElementById("perfilFechar").addEventListener("click", fecharPerfil);
+document.getElementById("perfilFundo").addEventListener("click", function (evento) {
+  if (evento.target === this) fecharPerfil();
+});
+document.addEventListener("keydown", function (evento) {
+  if (evento.key === "Escape" && !document.getElementById("perfilFundo").hidden) fecharPerfil();
+});
+
+document.getElementById("perfilForm").addEventListener("submit", function (evento) {
+  evento.preventDefault();
+  const nome = document.getElementById("perfilNome").value.trim();
+  const email = document.getElementById("perfilEmail").value.trim();
+  const erro = document.getElementById("perfilErro");
+  if (!nome) {
+    erro.textContent = "Coloque seu nome pra salvar o perfil.";
+    erro.hidden = false;
+    document.getElementById("perfilNome").focus();
+    return;
+  }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    erro.textContent = "Confira o e-mail ou deixe o campo vazio.";
+    erro.hidden = false;
+    document.getElementById("perfilEmail").focus();
+    return;
+  }
+  perfil = {
+    nome: nome,
+    email: email,
+    area: document.getElementById("perfilArea").value,
+    procura: document.getElementById("perfilProcura").value.trim()
+  };
+  localStorage.setItem(CHAVE_PERFIL, JSON.stringify(perfil));
+  atualizarBotaoPerfil();
+  mostrarResumoPerfil();
+});
+
+document.getElementById("perfilEditar").addEventListener("click", function () {
+  mostrarFormularioPerfil(true);
+  document.getElementById("perfilNome").focus();
+});
+document.getElementById("perfilCancelar").addEventListener("click", mostrarResumoPerfil);
+document.getElementById("perfilApagar").addEventListener("click", function () {
+  const confirmado = window.confirm("Apagar seu perfil deste navegador? Suas favoritadas, candidatadas, vistas e descartadas continuam salvas.");
+  if (!confirmado) return;
+  localStorage.removeItem(CHAVE_PERFIL);
+  perfil = null;
+  atualizarBotaoPerfil();
+  mostrarFormularioPerfil(false);
+  document.getElementById("perfilNome").focus();
+});
+
+document.querySelectorAll("[data-perfil-lista]").forEach(function (botao) {
+  botao.addEventListener("click", function () {
+    els.busca.value = "";
+    tipoAtual = "";
+    els.categoria.value = "";
+    els.fonte.value = "";
+    els.status.value = botao.dataset.perfilLista;
+    pagina = 1;
+    fecharPerfil();
+    renderizar();
+    irParaResultados();
+  });
+});
+
+atualizarBotaoPerfil();
+
+carregarDados(false);

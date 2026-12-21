@@ -17,7 +17,10 @@
         <span><strong class="logo-viva">Viva</strong><strong class="logo-trampo">Trampo</strong></span>
       </a>
       <span class="selo-home">Home office</span>
-      <span class="painel-privado">Painel privado</span>
+      <button type="button" class="botao-perfil" id="botaoPerfil" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg>
+        <span id="textoPerfil">Meu perfil</span>
+      </button>
       <button type="button" class="botao-contagem" id="botaoContagem"><strong data-contagem="total">105</strong> oportunidades</button>
     </div>
     <nav class="nav" aria-label="Navegação principal">
@@ -170,6 +173,66 @@
     <span>Atualizado todo dia. Lista com validade de 7 dias.</span>
   </div>
 </footer>
+
+<div class="perfil-fundo" id="perfilFundo" hidden>
+  <section class="perfil-painel" role="dialog" aria-modal="true" aria-labelledby="perfilTitulo">
+    <div class="perfil-cabecalho">
+      <h2 id="perfilTitulo">Meu perfil</h2>
+      <button type="button" class="perfil-fechar" id="perfilFechar" aria-label="Fechar perfil">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <div id="perfilResumo" hidden>
+      <p class="perfil-nome" id="perfilNomeResumo"></p>
+      <p class="perfil-detalhe" id="perfilDetalheResumo"></p>
+      <div class="perfil-listas">
+        <button type="button" data-perfil-lista="favoritas"><strong data-perfil-contagem="favorita">0</strong><span>Favoritadas</span><small>Ver lista</small></button>
+        <button type="button" data-perfil-lista="candidatadas"><strong data-perfil-contagem="candidatada">0</strong><span>Candidatadas</span><small>Ver lista</small></button>
+        <button type="button" data-perfil-lista="vistas"><strong data-perfil-contagem="vista">0</strong><span>Vistas</span><small>Ver lista</small></button>
+        <button type="button" data-perfil-lista="descartadas"><strong data-perfil-contagem="descartada">0</strong><span>Descartadas</span><small>Ver lista</small></button>
+      </div>
+      <p class="perfil-aviso">Perfil e marcações ficam salvos só neste navegador e neste aparelho. Sem senha e sem cadastro em servidor.</p>
+      <div class="perfil-acoes">
+        <button type="button" class="perfil-secundario" id="perfilEditar">Editar perfil</button>
+        <button type="button" class="perfil-apagar" id="perfilApagar">Apagar perfil</button>
+      </div>
+    </div>
+
+    <form id="perfilForm" novalidate>
+      <p class="perfil-intro">Crie um perfil simples pra acompanhar suas favoritadas, candidatadas e vistas. Fica salvo só neste navegador e neste aparelho, sem senha e sem cadastro em servidor.</p>
+      <label>Seu nome
+        <input id="perfilNome" name="nome" type="text" autocomplete="name" maxlength="60" required placeholder="Ex.: Maria Silva">
+      </label>
+      <label>E-mail (opcional)
+        <input id="perfilEmail" name="email" type="email" autocomplete="email" maxlength="120" placeholder="voce@email.com">
+      </label>
+      <label>Área de interesse
+        <select id="perfilArea" name="area">
+          <option value="">Todas as áreas</option>
+          <option value="programacao">Programação</option>
+          <option value="administrativo">Administrativo</option>
+          <option value="atendimento">Atendimento</option>
+          <option value="social_media">Social media</option>
+          <option value="video">Vídeo</option>
+          <option value="trafego_pago">Tráfego pago</option>
+          <option value="design">Design</option>
+          <option value="conteudo">Conteúdo</option>
+          <option value="vendas">Vendas</option>
+          <option value="outros">Outros</option>
+        </select>
+      </label>
+      <label>O que você procura (opcional)
+        <input id="perfilProcura" name="procura" type="text" maxlength="120" placeholder="Ex.: vaga de atendimento home office">
+      </label>
+      <p class="perfil-erro" id="perfilErro" hidden></p>
+      <div class="perfil-acoes">
+        <button type="submit" class="perfil-salvar" id="perfilSalvar">Salvar perfil</button>
+        <button type="button" class="perfil-secundario" id="perfilCancelar" hidden>Cancelar</button>
+      </div>
+    </form>
+  </section>
+</div>
 
 <script src="app.js"></script>
 </body>

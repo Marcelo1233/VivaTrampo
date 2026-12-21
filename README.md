@@ -8,6 +8,7 @@ Site estático, sem build: `index.html`, `styles.css`, `app.js` e `data.json`.
 - 105 oportunidades em `data.json`: 78 vagas, 7 projetos e 20 parcerias.
 - Busca, chips por tipo com contagens, filtros por área, fonte e lista pessoal, ordenação e paginação de 12 por página.
 - Favorito, candidatura, descarte e marcação de vista ao clicar, salvos no `localStorage` do navegador de cada visitante.
+- Perfil simples no botão do topo, com nome, e-mail opcional, área de interesse e contadores das marcações. Fica salvo só no `localStorage` do navegador, sem senha e sem servidor.
 - Logo em SVG inline no topo, no rodapé e no favicon: quadrado verde arredondado com V branco e verde-lima formando telhado de casa.
 - Nenhuma chave de API no código. A lista é um retrato fixo: para atualizar, gere um novo `data.json` e faça um novo deploy.
 
