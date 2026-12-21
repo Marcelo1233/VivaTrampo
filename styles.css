@@ -207,3 +207,9 @@ button{cursor:pointer}
 .form-aviso.erro{color:#b3261e;font-weight:700}
 @media (max-width:900px){.publicar{grid-template-columns:1fr}}
 @media (max-width:620px){.publicar{padding:24px 20px}.form-linha{grid-template-columns:1fr}}
+
+.publicar-cta{background:#eef7f1;border:1px solid #cfe6d7;border-radius:12px;padding:26px;display:flex;flex-direction:column;gap:12px;align-items:flex-start;justify-content:center}
+.publicar-cta strong{font-size:20px;color:var(--verde-escuro)}
+.publicar-cta p{margin:0;color:#2c3a30;line-height:1.55}
+.publicar-cta small{color:var(--cinza)}
+a.botao-publicar{text-decoration:none;display:inline-block}
