@@ -18,7 +18,9 @@ button{cursor:pointer}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* Topo */
-.topo{position:sticky;top:0;z-index:20;background:var(--branco);border-bottom:1px solid var(--borda)}
+.topo{position:sticky;top:0;z-index:20;background:var(--branco);border-bottom:1px solid var(--borda);transition:transform .28s ease,visibility 0s linear 0s;will-change:transform}
+.topo.escondido{transform:translateY(-100%);visibility:hidden;transition:transform .28s ease,visibility 0s linear .28s}
+@media (prefers-reduced-motion:reduce){.topo,.topo.escondido{transition:none}}
 .topo-linha{display:flex;align-items:center;gap:14px;min-height:66px;padding-top:8px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:25px;letter-spacing:-.02em;white-space:nowrap}
 .logo svg{width:40px;height:40px;flex:none}

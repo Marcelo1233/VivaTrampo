@@ -542,4 +542,42 @@ document.querySelectorAll("[data-perfil-lista]").forEach(function (botao) {
 
 atualizarBotaoPerfil();
 
+/* Navbar: some ao descer a página e volta ao subir. */
+(function () {
+  const topo = document.querySelector(".topo");
+  if (!topo) return;
+  let ultimoY = Math.max(0, window.scrollY);
+  let aguardando = false;
+  let sobreTopo = false;
+
+  function atualizarTopo() {
+    aguardando = false;
+    const y = Math.max(0, window.scrollY);
+    const perfilAberto = document.body.classList.contains("perfil-aberto");
+    const focoNoTopo = topo.contains(document.activeElement);
+    if (y <= topo.offsetHeight || perfilAberto || focoNoTopo || sobreTopo) {
+      topo.classList.remove("escondido");
+    } else if (y > ultimoY + 6) {
+      topo.classList.add("escondido");
+    } else if (y < ultimoY - 6) {
+      topo.classList.remove("escondido");
+    }
+    if (Math.abs(y - ultimoY) > 6 || y <= topo.offsetHeight) ultimoY = y;
+  }
+
+  window.addEventListener("scroll", function () {
+    if (!aguardando) {
+      aguardando = true;
+      window.requestAnimationFrame(atualizarTopo);
+    }
+  }, { passive: true });
+  topo.addEventListener("focusin", function () { topo.classList.remove("escondido"); });
+  topo.addEventListener("pointerenter", function (evento) {
+    if (evento.pointerType !== "mouse") return;
+    sobreTopo = true;
+    topo.classList.remove("escondido");
+  });
+  topo.addEventListener("pointerleave", function () { sobreTopo = false; });
+})();
+
 carregarDados(false);
