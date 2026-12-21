@@ -6,16 +6,17 @@ Site estático, sem build: `index.html`, `styles.css`, `app.js` e `data.json`.
 ## O que tem aqui
 
 - 105 oportunidades em `data.json`: 78 vagas, 7 projetos e 20 parcerias.
-- Busca, filtros por tipo, área, fonte e lista pessoal, ordenação e paginação de 12 por página.
-- Favorito, candidatura, descarte e marcação de vista salvos no `localStorage` do navegador de cada visitante.
+- Busca, chips por tipo com contagens, filtros por área, fonte e lista pessoal, ordenação e paginação de 12 por página.
+- Favorito, candidatura, descarte e marcação de vista ao clicar, salvos no `localStorage` do navegador de cada visitante.
+- Logo em SVG inline no topo, no rodapé e no favicon: quadrado verde arredondado com V branco e verde-lima formando telhado de casa.
 - Nenhuma chave de API no código. A lista é um retrato fixo: para atualizar, gere um novo `data.json` e faça um novo deploy.
 
 ## Foto do hero
 
-Foto remota do Pexels: mulher de blusa amarela trabalhando no laptop em casa.
-Fonte: Pexels, foto 7595270, de cottonbro studio.
-Página da foto: https://www.pexels.com/es-es/foto/trabajando-sentado-espacio-de-trabajo-mueble-7595270/
-A imagem é carregada de images.pexels.com, então o repositório fica só com arquivos de texto.
+Mulher de blusa amarela sorrindo, com caneca rosa, trabalhando no laptop em casa.
+A imagem é carregada de forma remota, então o repositório fica só com arquivos de texto.
+A foto vai embutida no index.html para o site nao depender de link externo.
+Página de origem encontrada na busca de imagens: https://www.morgens.nl/?p=12634
 
 ## Testar local
 

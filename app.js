@@ -17,12 +17,12 @@ const ROTULOS_CATEGORIA = {
 
 let oportunidades = [];
 let pagina = 1;
+let tipoAtual = "";
 let estado = carregarEstado();
 
 const els = {
   busca: document.getElementById("campoBusca"),
   formBusca: document.getElementById("formBusca"),
-  tipo: document.getElementById("filtroTipo"),
   categoria: document.getElementById("filtroCategoria"),
   fonte: document.getElementById("filtroFonte"),
   status: document.getElementById("filtroStatus"),
@@ -31,7 +31,7 @@ const els = {
   vazio: document.getElementById("vazio"),
   paginacao: document.getElementById("paginacao"),
   resumo: document.getElementById("resumoResultados"),
-  chips: document.getElementById("chipsCategorias"),
+  chips: document.getElementById("chipsTipos"),
   resultados: document.getElementById("resultados")
 };
 
@@ -84,42 +84,28 @@ function preencherSelect(select, valores, rotulos) {
   });
 }
 
-function montarChips(categorias) {
-  const todas = document.createElement("button");
-  todas.type = "button";
-  todas.className = "chip ativo";
-  todas.textContent = "Todas as áreas";
-  todas.dataset.categoria = "";
-  els.chips.appendChild(todas);
-  categorias.forEach(function (categoria) {
-    const chip = document.createElement("button");
-    chip.type = "button";
-    chip.className = "chip";
-    chip.textContent = ROTULOS_CATEGORIA[categoria] || categoria;
-    chip.dataset.categoria = categoria;
-    els.chips.appendChild(chip);
-  });
+function montarChips() {
   els.chips.addEventListener("click", function (evento) {
-    const chip = evento.target.closest(".chip");
+    const chip = evento.target.closest("[data-chip-tipo]");
     if (!chip) return;
-    els.categoria.value = chip.dataset.categoria;
+    tipoAtual = chip.dataset.chipTipo;
     pagina = 1;
     renderizar();
   });
 }
 
 function sincronizarChips() {
-  els.chips.querySelectorAll(".chip").forEach(function (chip) {
-    chip.classList.toggle("ativo", chip.dataset.categoria === els.categoria.value);
+  els.chips.querySelectorAll("[data-chip-tipo]").forEach(function (chip) {
+    chip.classList.toggle("ativo", chip.dataset.chipTipo === tipoAtual);
   });
   document.querySelectorAll("[data-bloco-tipo]").forEach(function (bloco) {
-    bloco.classList.toggle("ativo", bloco.dataset.blocoTipo === els.tipo.value && els.tipo.value !== "");
+    bloco.classList.toggle("ativo", bloco.dataset.blocoTipo === tipoAtual && tipoAtual !== "");
   });
 }
 
 function filtrar() {
   const termo = normalizar(els.busca.value.trim());
-  const tipo = els.tipo.value;
+  const tipo = tipoAtual;
   const categoria = els.categoria.value;
   const fonte = els.fonte.value;
   const status = els.status.value;
@@ -165,7 +151,7 @@ function filtrar() {
 function cardHtml(item) {
   const pessoal = estadoDe(item);
   const empresaFonte = [item.empresa, item.fonte].filter(Boolean).join(" · ");
-  const meta = [ROTULOS_CATEGORIA[item.categoria] || item.categoria, "Home office", formatarPrazo(item.prazo)].filter(Boolean).join(" · ");
+  const meta = [item.fonte, ROTULOS_CATEGORIA[item.categoria] || item.categoria, "Home office", formatarPrazo(item.prazo) || "Na lista atual"].filter(Boolean).join(" · ");
   return (
     '<article class="card' + (pessoal.vista ? " vista" : "") + '" data-url="' + escapar(item.url) + '">' +
       '<div class="card-topo"><span class="tipo tipo-' + escapar(item.tipo) + '">' + escapar(ROTULOS_TIPO[item.tipo] || item.tipo) + "</span>" +
@@ -227,7 +213,7 @@ function irParaResultados() {
 }
 
 function definirTipo(tipo) {
-  els.tipo.value = tipo;
+  tipoAtual = tipo;
   pagina = 1;
   renderizar();
   irParaResultados();
@@ -235,7 +221,7 @@ function definirTipo(tipo) {
 
 function limparTudo() {
   els.busca.value = "";
-  els.tipo.value = "";
+  tipoAtual = "";
   els.categoria.value = "";
   els.fonte.value = "";
   els.status.value = "";
@@ -254,7 +240,7 @@ els.busca.addEventListener("input", function () {
   pagina = 1;
   renderizar();
 });
-[els.tipo, els.categoria, els.fonte, els.status, els.ordenacao].forEach(function (select) {
+[els.categoria, els.fonte, els.status, els.ordenacao].forEach(function (select) {
   select.addEventListener("change", function () {
     pagina = 1;
     renderizar();
@@ -268,18 +254,17 @@ document.getElementById("verTodas").addEventListener("click", function () {
 document.querySelectorAll("[data-nav-tipo]").forEach(function (botao) {
   botao.addEventListener("click", function () { definirTipo(botao.dataset.navTipo); });
 });
+document.getElementById("navIniciantes").addEventListener("click", function () {
+  limparTudo();
+  irParaResultados();
+});
+document.getElementById("botaoContagem").addEventListener("click", function () {
+  limparTudo();
+  irParaResultados();
+});
 document.querySelectorAll("[data-bloco-tipo]").forEach(function (bloco) {
   bloco.addEventListener("click", function () { definirTipo(bloco.dataset.blocoTipo); });
 });
-document.querySelectorAll("[data-busca]").forEach(function (botao) {
-  botao.addEventListener("click", function () {
-    els.busca.value = botao.dataset.busca;
-    pagina = 1;
-    renderizar();
-    irParaResultados();
-  });
-});
-
 els.grade.addEventListener("click", function (evento) {
   const card = evento.target.closest(".card");
   if (!card) return;
@@ -320,8 +305,6 @@ fetch("data.json")
     oportunidades = dados;
     const contagens = { emprego: 0, projeto: 0, parceria: 0, total: dados.length };
     dados.forEach(function (item) { contagens[item.tipo] = (contagens[item.tipo] || 0) + 1; });
-    document.getElementById("totalTopo").textContent = contagens.total;
-    document.getElementById("totalHero").textContent = contagens.total;
     document.getElementById("resumoHero").textContent = contagens.emprego + " vagas, " + contagens.projeto + " projetos e " + contagens.parceria + " parcerias";
     document.querySelectorAll("[data-contagem]").forEach(function (el) {
       el.textContent = contagens[el.dataset.contagem];
@@ -330,7 +313,7 @@ fetch("data.json")
     const fontes = Array.from(new Set(dados.map(function (i) { return i.fonte; }).filter(Boolean))).sort(function (a, b) { return a.localeCompare(b, "pt-BR"); });
     preencherSelect(els.categoria, categorias, ROTULOS_CATEGORIA);
     preencherSelect(els.fonte, fontes, null);
-    montarChips(categorias);
+    montarChips();
     renderizar();
   })
   .catch(function () {
