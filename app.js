@@ -296,26 +296,70 @@ els.paginacao.addEventListener("click", function (evento) {
   irParaResultados();
 });
 
-fetch("data.json")
-  .then(function (resposta) {
-    if (!resposta.ok) throw new Error("Falha ao carregar data.json");
-    return resposta.json();
-  })
-  .then(function (dados) {
-    oportunidades = dados;
-    const contagens = { emprego: 0, projeto: 0, parceria: 0, total: dados.length };
-    dados.forEach(function (item) { contagens[item.tipo] = (contagens[item.tipo] || 0) + 1; });
-    document.getElementById("resumoHero").textContent = contagens.emprego + " vagas, " + contagens.projeto + " projetos e " + contagens.parceria + " parcerias";
-    document.querySelectorAll("[data-contagem]").forEach(function (el) {
-      el.textContent = contagens[el.dataset.contagem];
-    });
-    const categorias = Array.from(new Set(dados.map(function (i) { return i.categoria; }).filter(Boolean))).sort();
-    const fontes = Array.from(new Set(dados.map(function (i) { return i.fonte; }).filter(Boolean))).sort(function (a, b) { return a.localeCompare(b, "pt-BR"); });
-    preencherSelect(els.categoria, categorias, ROTULOS_CATEGORIA);
-    preencherSelect(els.fonte, fontes, null);
-    montarChips();
-    renderizar();
-  })
-  .catch(function () {
-    els.resumo.textContent = "Não foi possível carregar a lista agora. Recarregue a página.";
+function preencherSelectPreservando(select, valores, rotulos) {
+  const atual = select.value;
+  const primeira = select.querySelector("option");
+  select.innerHTML = "";
+  if (primeira) select.appendChild(primeira);
+  preencherSelect(select, valores, rotulos);
+  if (valores.indexOf(atual) !== -1) select.value = atual;
+}
+
+function aplicarDados(dados) {
+  oportunidades = dados;
+  const contagens = { emprego: 0, projeto: 0, parceria: 0, total: dados.length };
+  dados.forEach(function (item) { contagens[item.tipo] = (contagens[item.tipo] || 0) + 1; });
+  document.getElementById("resumoHero").textContent = contagens.emprego + " vagas, " + contagens.projeto + " projetos e " + contagens.parceria + " parcerias";
+  document.querySelectorAll("[data-contagem]").forEach(function (el) {
+    el.textContent = contagens[el.dataset.contagem];
   });
+  const categorias = Array.from(new Set(dados.map(function (i) { return i.categoria; }).filter(Boolean))).sort();
+  const fontes = Array.from(new Set(dados.map(function (i) { return i.fonte; }).filter(Boolean))).sort(function (a, b) { return a.localeCompare(b, "pt-BR"); });
+  preencherSelectPreservando(els.categoria, categorias, ROTULOS_CATEGORIA);
+  preencherSelectPreservando(els.fonte, fontes, null);
+  renderizar();
+}
+
+let chipsMontados = false;
+function carregarDados(manual) {
+  const botao = document.getElementById("botaoAtualizar");
+  const texto = document.getElementById("textoAtualizar");
+  if (manual && botao) {
+    botao.disabled = true;
+    botao.classList.add("girando");
+    texto.textContent = "Atualizando...";
+  }
+  return fetch("data.json?v=" + Date.now(), { cache: "no-store" })
+    .then(function (resposta) {
+      if (!resposta.ok) throw new Error("Falha ao carregar data.json");
+      return resposta.json();
+    })
+    .then(function (dados) {
+      aplicarDados(dados);
+      if (!chipsMontados) { montarChips(); chipsMontados = true; }
+      if (manual && texto) {
+        const agora = new Date();
+        const hora = String(agora.getHours()).padStart(2, "0") + ":" + String(agora.getMinutes()).padStart(2, "0");
+        texto.textContent = "Atualizado às " + hora;
+        setTimeout(function () { texto.textContent = "Atualizar vagas"; }, 4000);
+      }
+    })
+    .catch(function () {
+      if (manual && texto) {
+        texto.textContent = "Não deu, tenta de novo";
+        setTimeout(function () { texto.textContent = "Atualizar vagas"; }, 4000);
+      } else if (!oportunidades.length) {
+        els.resumo.textContent = "Não foi possível carregar a lista agora. Toque em Atualizar vagas.";
+      }
+    })
+    .then(function () {
+      if (botao) { botao.disabled = false; botao.classList.remove("girando"); }
+    });
+}
+
+document.getElementById("botaoAtualizar").addEventListener("click", function () {
+  pagina = 1;
+  carregarDados(true);
+});
+
+carregarDados(false);
