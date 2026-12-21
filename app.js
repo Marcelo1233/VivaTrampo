@@ -68,6 +68,23 @@ function normalizar(texto) {
   return String(texto || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
+function formatarDataBusca(dataBusca) {
+  if (!dataBusca) return "";
+  const data = new Date(dataBusca);
+  if (isNaN(data.getTime())) return "";
+  const dia = String(data.getDate()).padStart(2, "0");
+  const mes = String(data.getMonth() + 1).padStart(2, "0");
+  const hoje = new Date();
+  const inicioHoje = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+  const inicioData = new Date(data.getFullYear(), data.getMonth(), data.getDate());
+  const dias = Math.round((inicioHoje - inicioData) / 86400000);
+  let relativo = "";
+  if (dias === 0) relativo = "hoje";
+  else if (dias === 1) relativo = "ontem";
+  else if (dias > 1) relativo = "há " + dias + " dias";
+  return { texto: dia + "/" + mes + (relativo ? " · " + relativo : ""), titulo: "Encontrada em " + dia + "/" + mes + "/" + data.getFullYear() };
+}
+
 function formatarPrazo(prazo) {
   if (!prazo) return "";
   const partes = prazo.split("-");
@@ -151,11 +168,14 @@ function filtrar() {
 function cardHtml(item) {
   const pessoal = estadoDe(item);
   const empresaFonte = [item.empresa, item.fonte].filter(Boolean).join(" · ");
-  const meta = [item.fonte, ROTULOS_CATEGORIA[item.categoria] || item.categoria, "Home office", formatarPrazo(item.prazo) || "Na lista atual"].filter(Boolean).join(" · ");
+  const meta = [item.fonte, ROTULOS_CATEGORIA[item.categoria] || item.categoria, "Home office", formatarPrazo(item.prazo)].filter(Boolean).join(" · ");
+  const dataBusca = formatarDataBusca(item.data_busca);
   return (
     '<article class="card' + (pessoal.vista ? " vista" : "") + '" data-url="' + escapar(item.url) + '">' +
       '<div class="card-topo"><span class="tipo tipo-' + escapar(item.tipo) + '">' + escapar(ROTULOS_TIPO[item.tipo] || item.tipo) + "</span>" +
-      (pessoal.vista ? '<span class="selo-vista">Vista</span>' : "") + "</div>" +
+      '<span class="card-topo-direita">' +
+      (dataBusca ? '<span class="selo-data" title="' + escapar(dataBusca.titulo) + '">' + escapar(dataBusca.texto) + "</span>" : "") +
+      (pessoal.vista ? '<span class="selo-vista">Vista</span>' : "") + "</span></div>" +
       "<h3>" + escapar(item.titulo) + "</h3>" +
       (empresaFonte ? '<p class="card-empresa">' + escapar(empresaFonte) + "</p>" : "") +
       (item.remuneracao ? '<p class="card-remuneracao">' + escapar(item.remuneracao) + "</p>" : "") +

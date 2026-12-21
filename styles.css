@@ -184,3 +184,6 @@ button{cursor:pointer}
 .grade.entrada .card:nth-child(n+7){animation-delay:.24s}
 @keyframes cardEntra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){.botao-atualizar.girando svg,.botao-atualizar.girando::after,.grade.atualizando::before,.grade.entrada .card,.botao-atualizar.sucesso{animation:none}}
+
+.card-topo-direita{display:inline-flex;align-items:center;gap:6px}
+.selo-data{font-size:12px;font-weight:700;color:var(--verde-escuro);background:#eef7f1;border:1px solid #cfe6d7;border-radius:999px;padding:2px 9px;white-space:nowrap;font-variant-numeric:tabular-nums}
