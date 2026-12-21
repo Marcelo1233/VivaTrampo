@@ -326,22 +326,36 @@ function carregarDados(manual) {
   const texto = document.getElementById("textoAtualizar");
   if (manual && botao) {
     botao.disabled = true;
+    botao.classList.remove("sucesso");
     botao.classList.add("girando");
     texto.textContent = "Atualizando...";
+    els.grade.classList.add("atualizando");
   }
-  return fetch("data.json?v=" + Date.now(), { cache: "no-store" })
+  const esperaMinima = manual ? new Promise(function (resolve) { setTimeout(resolve, 700); }) : Promise.resolve();
+  return Promise.all([fetch("data.json?v=" + Date.now(), { cache: "no-store" }), esperaMinima])
+    .then(function (resultados) { return resultados[0]; })
     .then(function (resposta) {
       if (!resposta.ok) throw new Error("Falha ao carregar data.json");
       return resposta.json();
     })
     .then(function (dados) {
       aplicarDados(dados);
+      if (manual) {
+        els.grade.classList.remove("entrada");
+        void els.grade.offsetWidth;
+        els.grade.classList.add("entrada");
+        setTimeout(function () { els.grade.classList.remove("entrada"); }, 900);
+      }
       if (!chipsMontados) { montarChips(); chipsMontados = true; }
       if (manual && texto) {
         const agora = new Date();
         const hora = String(agora.getHours()).padStart(2, "0") + ":" + String(agora.getMinutes()).padStart(2, "0");
         texto.textContent = "Atualizado às " + hora;
-        setTimeout(function () { texto.textContent = "Atualizar vagas"; }, 4000);
+        if (botao) botao.classList.add("sucesso");
+        setTimeout(function () {
+          texto.textContent = "Atualizar vagas";
+          if (botao) botao.classList.remove("sucesso");
+        }, 4000);
       }
     })
     .catch(function () {
@@ -354,6 +368,7 @@ function carregarDados(manual) {
     })
     .then(function () {
       if (botao) { botao.disabled = false; botao.classList.remove("girando"); }
+      els.grade.classList.remove("atualizando");
     });
 }
 
