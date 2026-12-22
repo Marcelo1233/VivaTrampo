@@ -34,3 +34,11 @@ A seção "Publicar oportunidade" envia o formulário para `/api/publicar`, que 
 - `SUPABASE_SECRET_KEY`: chave secreta do Supabase, somente no servidor, nunca no código do site
 
 Depois de salvar as variáveis, faça um novo deploy.
+
+## Denúncias
+
+Botão Denunciar em cada card abre o formulário "Denunciar oportunidade no VivaTrampo":
+https://docs.google.com/forms/d/e/1FAIpQLSclfZPg9ef6lne1fXjzL_oa2MuVdNPctRWmhMcXGLYQVZX8PA/viewform
+(formId 13HZQRfw-jhrozxrSnIdNzoaIB-UAg9vbilk2nDlimhA). O clique copia título e link do card
+para a pessoa colar no formulário. Quem lê é o dono do formulário no Google Forms.
+A rodada diária ainda não lê denúncias automaticamente.

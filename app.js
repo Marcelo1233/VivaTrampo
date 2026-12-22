@@ -218,14 +218,57 @@ function filtrar() {
   return lista;
 }
 
+
+const LINK_DENUNCIA = "https://docs.google.com/forms/d/e/1FAIpQLSclfZPg9ef6lne1fXjzL_oa2MuVdNPctRWmhMcXGLYQVZX8PA/viewform";
+
+function entrouHoje(item) {
+  if (!item.data_busca) return false;
+  const data = new Date(item.data_busca);
+  const hoje = new Date();
+  return data.getFullYear() === hoje.getFullYear() && data.getMonth() === hoje.getMonth() && data.getDate() === hoje.getDate();
+}
+
+function iconeFonte(fonte) {
+  const f = normalizar(fonte);
+  let desenho = '<path d="M10 14a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1L11 5.9"/><path d="M14 10a5 5 0 0 0-7.1 0L4.5 12.4a5 5 0 0 0 7.1 7.1L13 18.1"/>';
+  if (f.indexOf("instagram") !== -1) desenho = '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor"/>';
+  else if (f.indexOf("facebook") !== -1) desenho = '<path d="M15 4h-2.5A3.5 3.5 0 0 0 9 7.5V10H6.5v3.5H9V21h3.8v-7.5h2.7l.5-3.5h-3.2V7.8c0-.5.4-.8.9-.8H15Z"/>';
+  else if (f.indexOf("linkedin") !== -1) desenho = '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 11v5M8 8v.1M12 16v-5m0 2.5c0-1.4 1-2.5 2.4-2.5S17 12.1 17 13.5V16"/>';
+  else if (f.indexOf("threads") !== -1) desenho = '<circle cx="12" cy="12" r="4"/><path d="M16 8.5c2 .8 3 2.3 3 4.2 0 3.4-3.1 5.3-7 5.3a7.5 7.5 0 1 1 5.2-12.7"/>';
+  else if (f.indexOf("gupy") !== -1 || f.indexOf("solides") !== -1) desenho = '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a3 3 0 0 1 3-3h0a3 3 0 0 1 3 3v2M3 13h18"/>';
+  else if (f.indexOf("site") !== -1 || f.indexOf("pagina oficial") !== -1 || f.indexOf("programa") !== -1 || f.indexOf("oficial") !== -1) desenho = '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/>';
+  return '<span class="fonte-icone" aria-hidden="true"><svg viewBox="0 0 24 24">' + desenho + "</svg></span>";
+}
+
+function avisoIncerteza(item) {
+  const texto = normalizar((item.titulo || "") + " " + (item.requisitos || "") + " " + (item.remuneracao || ""));
+  const avisos = [];
+  if (/confirmar se (e|eh) remoto|nao (diz|informa|confirma)[^.]{0,40}remoto|remoto a confirmar|conferir se e pago e remoto/.test(texto)) avisos.push("se é remoto");
+  if (/percentual nao|divisao nao|percentual exato nao|percentual da monetizacao nao|percentual nao publicado/.test(texto)) avisos.push("o percentual");
+  if (/modelo de pagamento nao|modelo nao informado|pagamento nao informado/.test(texto)) avisos.push("como paga");
+  if (item.tipo !== "emprego" && /valor nao informado|valor nao informada|escopo e valor nao|nao informa[^.]{0,50}valor/.test(texto)) avisos.push("o valor");
+  if (/escopo a confirmar|escopo nao informado/.test(texto)) avisos.push("o escopo");
+  if (/sem salario/.test(texto)) avisos.push("que é sociedade, sem salário no começo");
+  if (!avisos.length) return "";
+  return "Confirmar no contato: a fonte não deixa claro " + avisos.join(", ") + ".";
+}
+
+function linkWhatsApp(item) {
+  const empresa = item.empresa || item.fonte || "oportunidade";
+  const texto = "Olha essa oportunidade home office que achei no VivaTrampo: " + item.titulo + ", " + empresa + ". Link: " + item.url;
+  return "https://wa.me/?text=" + encodeURIComponent(texto);
+}
+
 function cardHtml(item) {
   const pessoal = estadoDe(item);
   const empresaFonte = [item.empresa, item.fonte].filter(Boolean).join(" · ");
   const meta = [item.fonte, ROTULOS_CATEGORIA[item.categoria] || item.categoria, "Home office", formatarPrazo(item.prazo)].filter(Boolean).join(" · ");
   const dataBusca = formatarDataBusca(item.data_busca);
+  const incerteza = avisoIncerteza(item);
   return (
     '<article class="card' + (pessoal.vista ? " vista" : "") + '" data-url="' + escapar(item.url) + '">' +
-      '<div class="card-topo"><span class="tipo tipo-' + escapar(item.tipo) + '">' + escapar(ROTULOS_TIPO[item.tipo] || item.tipo) + "</span>" +
+      '<div class="card-topo"><span class="card-tipo-grupo"><span class="tipo tipo-' + escapar(item.tipo) + '">' + escapar(ROTULOS_TIPO[item.tipo] || item.tipo) + "</span>" +
+      (entrouHoje(item) ? '<span class="selo-novo">Novo hoje</span>' : "") + "</span>" +
       '<span class="card-topo-direita">' +
       (dataBusca ? '<span class="selo-data" title="' + escapar(dataBusca.titulo) + '">' + escapar(dataBusca.texto) + "</span>" : "") +
       (pessoal.vista ? '<span class="selo-vista">Vista</span>' : "") + "</span></div>" +
@@ -233,12 +276,15 @@ function cardHtml(item) {
       (empresaFonte ? '<p class="card-empresa">' + escapar(empresaFonte) + "</p>" : "") +
       (item.remuneracao ? '<p class="card-remuneracao">' + escapar(item.remuneracao) + "</p>" : "") +
       (item.requisitos ? '<p class="card-requisitos">' + escapar(item.requisitos) + "</p>" : "") +
-      '<p class="card-meta">' + escapar(meta) + "</p>" +
+      (incerteza ? '<p class="card-incerteza">' + escapar(incerteza) + "</p>" : "") +
+      '<p class="card-meta">' + iconeFonte(item.fonte) + escapar(meta) + "</p>" +
       '<div class="card-acoes">' +
         '<a class="ver" href="' + escapar(item.url) + '" target="_blank" rel="noopener noreferrer">Ver oportunidade</a>' +
         '<button type="button" class="acao' + (pessoal.favorita ? " ativa" : "") + '" data-acao="favorita">' + (pessoal.favorita ? "Favoritada" : "Favoritar") + "</button>" +
         '<button type="button" class="acao' + (pessoal.candidatada ? " ativa" : "") + '" data-acao="candidatada">' + (pessoal.candidatada ? "Candidatei" : "Já me candidatei") + "</button>" +
         '<button type="button" class="acao' + (pessoal.descartada ? " ativa" : "") + '" data-acao="descartada">' + (pessoal.descartada ? "Restaurar" : "Descartar") + "</button>" +
+        '<a class="acao compartilhar" data-nao-vista href="' + escapar(linkWhatsApp(item)) + '" target="_blank" rel="noopener noreferrer" title="Compartilhar no WhatsApp">WhatsApp</a>' +
+        '<a class="acao denunciar" data-nao-vista data-denunciar href="' + LINK_DENUNCIA + '" target="_blank" rel="noopener noreferrer" title="Denunciar golpe ou oportunidade fechada">Denunciar</a>' +
       "</div>" +
     "</article>"
   );
@@ -355,6 +401,13 @@ els.grade.addEventListener("click", function (evento) {
   if (!card) return;
   const item = oportunidades.find(function (o) { return o.url === card.dataset.url; });
   if (!item) return;
+  if (evento.target.closest("[data-denunciar]")) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(item.titulo + " - " + item.url).catch(function () {});
+    }
+    return;
+  }
+  if (evento.target.closest("[data-nao-vista]")) return;
   const botaoAcao = evento.target.closest("[data-acao]");
   if (botaoAcao) {
     const campo = botaoAcao.dataset.acao;

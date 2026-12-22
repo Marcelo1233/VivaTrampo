@@ -351,3 +351,14 @@ body.perfil-aberto{overflow:hidden}
 .buscas-rapidas button{min-height:40px;padding:8px 12px;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:transparent;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .buscas-rapidas button small{font-weight:600;opacity:.85}
 .buscas-rapidas button:hover,.buscas-rapidas button.ativo{background:#ffc400;border-color:#ffc400;color:#17351f}
+
+.card-tipo-grupo{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.selo-novo{background:#ffc400;color:#17351f;border-radius:999px;padding:3px 9px;font-size:.78rem;font-weight:800}
+.card-incerteza{background:#fff7d6;border:1px solid #f0d36b;border-radius:8px;padding:8px 10px;color:#5c4a00;font-size:.9rem;font-weight:600}
+.card-meta{display:flex;align-items:center;gap:6px}
+.fonte-icone{display:inline-flex;flex:0 0 auto;color:#0a7a42}
+.fonte-icone svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card-acoes .compartilhar{background:#e7f7ec;color:#075e2c;text-decoration:none}
+.card-acoes .denunciar{color:#8a4b00;text-decoration:none}
+
+.card-acoes .acao{display:inline-flex;align-items:center;justify-content:center;min-height:40px}
