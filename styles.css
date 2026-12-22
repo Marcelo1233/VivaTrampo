@@ -133,11 +133,30 @@ button{cursor:pointer}
 .cf-alerta strong{font-size:18px;color:#5c4700}
 .cf-alerta p{margin:7px 0 0;color:#4a3d12;line-height:1.6}
 .rodape{margin-top:36px;border-top:1px solid var(--borda);background:#fff}
-.rodape-linha{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;padding:22px 0;color:var(--cinza);font-size:14px}
 .logo-rodape{font-size:20px}
 .logo-rodape svg{width:34px;height:34px}
+.rodape-grade{display:grid;grid-template-columns:1.4fr .8fr 1.1fr 1.2fr;gap:28px;padding:34px 0 26px}
+.rodape-marca p{margin:12px 0 0;color:#3d4740;font-size:15px;line-height:1.55;max-width:320px}
+.rodape-coluna h2{margin:2px 0 12px;font-size:15px;color:var(--verde-escuro)}
+.rodape-coluna nav,.rodape-coluna{display:flex;flex-direction:column;align-items:flex-start}
+.rodape-coluna button,.rodape-coluna>a{background:none;border:0;padding:7px 0;color:var(--tinta);font-weight:600;font-size:15px;text-decoration:none;text-align:left}
+.rodape-coluna button:hover,.rodape-coluna>a:hover{color:var(--verde);text-decoration:underline}
+.rodape-regras{margin:0;padding:0;list-style:none;color:#3d4740;font-size:15px;line-height:1.5}
+.rodape-regras li{padding:3px 0 3px 16px;position:relative}
+.rodape-regras li::before{content:"";position:absolute;left:0;top:12px;width:7px;height:7px;border-radius:50%;background:var(--verde)}
+.rodape-contato p{margin:0 0 14px;color:#3d4740;font-size:15px;line-height:1.55}
+.rodape-coluna>a.rodape-botao{background:var(--verde);color:#fff;font-weight:800;padding:12px 18px;border-radius:9px}
+.rodape-coluna>a.rodape-botao:hover{background:var(--verde-escuro);color:#fff;text-decoration:none}
+.rodape-alerta{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;background:#fff8e1;border:1px solid #e6c34a;border-left:6px solid var(--amarelo);border-radius:10px;padding:14px 18px;color:#4a3d12;font-size:15px;line-height:1.55}
+.rodape-alerta strong{color:#5c4700}
+.rodape-alerta a{color:var(--verde-escuro);font-weight:700}
+.rodape-limite{margin:16px 0 0;color:var(--cinza);font-size:14px;line-height:1.55}
+.rodape-fim{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:space-between;border-top:1px solid var(--borda);margin-top:16px;padding:16px 0 24px;color:var(--cinza);font-size:13px}
+.rodape-fim a{color:var(--cinza);font-weight:600}
+.rodape-fim a:hover{color:var(--verde)}
 
 @media (max-width:900px){
+  .rodape-grade{grid-template-columns:1fr 1fr}
   .hero{grid-template-columns:1fr;min-height:0}
   .hero-foto{min-height:0;aspect-ratio:16/9}
   .blocos{grid-template-columns:repeat(2,1fr)}
@@ -320,5 +339,10 @@ body.perfil-aberto{overflow:hidden}
   .perfil-apagar{flex-basis:100%}
   #perfilForm input,#perfilForm select{min-height:48px}
   /* Rodapé empilhado e legível */
-  .rodape-linha{flex-direction:column;align-items:flex-start;gap:8px;padding:20px 0 26px}
+  .rodape-grade{grid-template-columns:1fr;gap:24px;padding:28px 0 22px}
+  .rodape-marca p{max-width:none}
+  .rodape-coluna button,.rodape-coluna>a{padding:10px 0;min-height:44px;display:inline-flex;align-items:center}
+  .rodape-coluna>a.rodape-botao{width:100%;justify-content:center;padding:14px 18px}
+  .rodape-alerta{padding:14px 16px}
+  .rodape-fim{flex-direction:column;gap:4px}
 }
