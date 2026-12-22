@@ -258,3 +258,60 @@ body.perfil-aberto{overflow:hidden}
   .perfil-painel{padding:20px 16px;border-radius:14px 14px 10px 10px;max-height:calc(100vh - 20px)}
   .perfil-apagar{margin-left:0}
 }
+
+/* Revisão de celular, item 2: telas de 360 a 430px */
+@media (max-width:620px){
+  html,body{overflow-x:clip}
+  /* Topo em uma linha só: logo, perfil e contagem sem quebrar */
+  .topo-linha{flex-wrap:nowrap;gap:8px;min-height:56px;padding-top:6px}
+  .logo{font-size:20px;gap:8px}
+  .logo svg{width:32px;height:32px}
+  .botao-perfil{margin-left:auto;padding:8px 11px;min-height:40px}
+  #textoPerfil{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .botao-contagem{margin-left:0;padding:9px 11px;min-height:40px}
+  .contagem-texto{display:none}
+  .nav{padding:2px 0 8px;gap:2px}
+  .nav button,.nav a{padding:10px 9px;min-height:40px}
+  /* Hero: busca em uma linha, foto sem sobra de verde */
+  .hero-texto{padding:24px 18px 22px}
+  .hero h1{font-size:31px}
+  .hero-texto>p{font-size:16px}
+  .busca{flex-direction:row}
+  .busca input{padding:11px 10px}
+  .busca button{width:auto;padding:11px 18px;min-height:46px}
+  .hero-foto{aspect-ratio:16/10}
+  /* Blocos: o quinto ocupa a linha toda em vez de ficar sozinho pela metade */
+  .bloco{padding:13px 12px;min-height:64px}
+  .bloco-icone svg{width:25px;height:25px}
+  .blocos .bloco:last-child{grid-column:1 / -1}
+  /* Chips e filtros com toque maior */
+  .chip{padding:10px 15px;min-height:40px}
+  .filtros{padding:12px;gap:9px}
+  .filtros select{min-height:44px}
+  .limpar{min-height:44px}
+  .botao-atualizar{min-height:44px}
+  .link-botao{min-height:44px;padding:6px 4px}
+  /* Cards: nada sobreposto e botões bons de tocar */
+  .card{padding:16px}
+  .card-topo{flex-wrap:wrap}
+  .card h3,.card-empresa,.card-requisitos,.card-meta{overflow-wrap:anywhere}
+  .ver{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px}
+  .acao{min-height:44px;padding:9px 12px}
+  /* Paginação */
+  .paginacao{gap:6px}
+  .paginacao button{min-width:44px;height:44px;padding:0 12px}
+  /* Publicar e como funciona */
+  .publicar{gap:20px}
+  .publicar-cta{padding:20px}
+  .publicar-cta .botao-publicar{width:100%;text-align:center;padding:15px 18px}
+  .resultados,.publicar,.como-funciona{scroll-margin-top:108px}
+  /* Perfil: altura real da tela do celular e botões largos */
+  .perfil-painel{max-height:calc(100dvh - 20px)}
+  .perfil-fechar{width:42px;height:42px}
+  .perfil-listas button{padding:13px 14px}
+  .perfil-acoes button{flex:1 1 42%;min-height:48px}
+  .perfil-apagar{flex-basis:100%}
+  #perfilForm input,#perfilForm select{min-height:48px}
+  /* Rodapé empilhado e legível */
+  .rodape-linha{flex-direction:column;align-items:flex-start;gap:8px;padding:20px 0 26px}
+}
