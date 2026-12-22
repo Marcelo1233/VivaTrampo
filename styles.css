@@ -399,3 +399,23 @@ body.perfil-aberto{overflow:hidden}
   .anuncio-texto{flex-basis:100%}
   .anuncio-botao{width:100%;padding:15px 18px}
 }
+
+/* Toast de anúncio: convite no canto, sem cobrir a lista */
+.anuncio-toast{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:55;width:min(360px,calc(100vw - 36px));background:#fff;border:1px solid var(--borda);border-left:6px solid var(--amarelo);border-radius:12px;box-shadow:0 16px 42px rgba(6,78,46,.22);padding:16px 18px 18px;opacity:0;transform:translateY(18px);transition:opacity .28s ease,transform .28s ease}
+.anuncio-toast[hidden]{display:none}
+.anuncio-toast.visivel{opacity:1;transform:translateY(0)}
+.anuncio-toast-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.anuncio-toast-fechar{flex:none;width:40px;height:40px;display:grid;place-items:center;background:#fff;border:1px solid var(--borda);border-radius:999px;color:var(--tinta);padding:0}
+.anuncio-toast-fechar:hover{border-color:var(--verde);color:var(--verde-escuro)}
+.anuncio-toast-fechar:focus-visible,.anuncio-toast-botao:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
+.anuncio-toast-fechar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.anuncio-toast strong{display:block;font-size:18px;line-height:1.28;color:var(--verde-escuro)}
+.anuncio-toast p{margin:7px 0 14px;color:#3d4740;line-height:1.5;font-size:15px}
+.anuncio-toast-botao{min-height:46px;padding:12px 18px}
+@media (max-width:620px){
+  .anuncio-toast{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:auto;padding:15px 16px 16px}
+  .anuncio-toast-botao{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  .anuncio-toast{transition:none;transform:none}
+}

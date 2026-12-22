@@ -1,5 +1,5 @@
-// Anúncios do site: para trocar o anúncio da casa por link de afiliado ou
-// patrocinador, edite só esta lista. Mantenha o selo "Anúncio" visível.
+// Anúncios do site: para trocar um anúncio da casa por afiliado ou anunciante
+// pagante, edite só esta lista. Mantenha o selo "Anúncio" visível.
 // Link externo ganha rel="sponsored nofollow" e abre em nova aba sozinho.
 const ANUNCIOS = {
   publicar: {
@@ -9,13 +9,44 @@ const ANUNCIOS = {
     botao: "Publicar de graça",
     link: "#publicar"
   },
-  patrocinador: {
+  atualizacao: {
+    selo: "Anúncio",
+    titulo: "A lista muda todo dia de manhã",
+    texto: "Entram vagas, projetos, afiliados e parcerias home office para quem está começando. O que passa de 7 dias sai da lista.",
+    botao: "Ver oportunidades",
+    link: "#resultados"
+  },
+  alerta: {
+    selo: "Anúncio",
+    titulo: "Nunca pague taxa pra trabalhar",
+    texto: "Candidatura e contato são gratuitos. Se pedirem dinheiro para você conseguir vaga, cliente ou parceria, saia fora.",
+    botao: "Ver o alerta",
+    link: "#como-funciona"
+  },
+  // Banner de divulgação do próprio espaço pago. Ele aparece no segundo
+  // espaço fixo da página e entra no toast depois de cada 3 anúncios.
+  divulgacao: {
     selo: "Anúncio",
     titulo: "Quer anunciar no VivaTrampo?",
-    texto: "Este espaço é para empresa que quer aparecer para quem procura trabalho home office. Por enquanto, o caminho é publicar sua oportunidade de graça na seção Publicar.",
-    botao: "Publicar oportunidade",
+    texto: "Divulgue sua empresa, serviço ou oportunidade para quem procura trabalho home office. É um espaço pago de divulgação, sempre com selo de anúncio. Comece pela seção Publicar.",
+    botao: "Quero anunciar",
     link: "#publicar"
   }
+};
+
+// Toast de anúncio: os nomes abaixo são os anúncios comuns da rotação.
+// Para colocar um anunciante pagante, crie a entrada dele em ANUNCIOS e
+// adicione o nome aqui. O banner "divulgacao" fica fora desta lista porque
+// ele entra sozinho depois de cada 3 anúncios mostrados.
+const ANUNCIOS_TOAST = ["publicar", "atualizacao", "alerta"];
+const ANUNCIO_DIVULGACAO = "divulgacao";
+const TOAST_ANUNCIO = {
+  aCada: 3,
+  primeiroAposMs: 15000,
+  visivelMs: 12000,
+  intervaloMs: 45000,
+  maxPorVisita: 4,
+  silencioAposFecharMs: 7 * 24 * 60 * 60 * 1000
 };
 
 const POR_PAGINA = 12;
@@ -151,6 +182,171 @@ function montarAnuncios() {
       '<a class="anuncio-botao" href="' + escapar(anuncio.link) + '"' + atributos + ">" + escapar(anuncio.botao) + "</a>";
   });
 }
+
+function proximoAnuncioToast(numeroExibicao) {
+  if (numeroExibicao % (TOAST_ANUNCIO.aCada + 1) === 0) return ANUNCIO_DIVULGACAO;
+  const comuns = ANUNCIOS_TOAST.filter(function (nome) { return ANUNCIOS[nome]; });
+  if (!comuns.length) return ANUNCIO_DIVULGACAO;
+  const numeroComum = numeroExibicao - Math.floor(numeroExibicao / (TOAST_ANUNCIO.aCada + 1));
+  return comuns[(numeroComum - 1) % comuns.length];
+}
+
+function formularioPublicarEmUso() {
+  const form = document.getElementById("formPublicar");
+  if (!form || form.hidden) return false;
+  if (form.contains(document.activeElement)) return true;
+  return Array.from(form.querySelectorAll("input, select, textarea")).some(function (campo) {
+    if (campo.id === "pubSite") return false;
+    if (campo.type === "checkbox") return campo.checked;
+    return String(campo.value || "").trim() !== "";
+  });
+}
+
+function secaoPublicarVisivel() {
+  const secao = document.getElementById("publicar");
+  if (!secao) return false;
+  const retangulo = secao.getBoundingClientRect();
+  return retangulo.top < window.innerHeight && retangulo.bottom > 0;
+}
+
+function toastAnuncioBloqueado() {
+  const perfil = document.getElementById("perfilFundo");
+  return document.hidden ||
+    document.body.classList.contains("perfil-aberto") ||
+    Boolean(perfil && !perfil.hidden) ||
+    formularioPublicarEmUso() ||
+    secaoPublicarVisivel();
+}
+
+function iniciarToastAnuncio() {
+  const toast = document.getElementById("anuncioToast");
+  if (!toast) return;
+  const chaveSilencio = "vivatrampo-anuncio-toast-fechado-ate";
+  let exibidos = 0;
+  let proximaExibicao = 1;
+  let exibicaoAtual = 0;
+  let visivel = false;
+  let timerMostrar = null;
+  let timerOcultar = null;
+  let timerEsconder = null;
+
+  try {
+    if (Number(localStorage.getItem(chaveSilencio)) > Date.now()) return;
+  } catch (e) {}
+
+  function limparTimers() {
+    window.clearTimeout(timerMostrar);
+    window.clearTimeout(timerOcultar);
+    window.clearTimeout(timerEsconder);
+  }
+
+  function agendarMostrar(espera) {
+    window.clearTimeout(timerMostrar);
+    if (exibidos >= TOAST_ANUNCIO.maxPorVisita) return;
+    timerMostrar = window.setTimeout(mostrar, espera);
+  }
+
+  function esconder(concluirExibicao) {
+    if (!visivel) return;
+    visivel = false;
+    window.clearTimeout(timerOcultar);
+    toast.classList.remove("visivel");
+    const reduzirMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    timerEsconder = window.setTimeout(function () { toast.hidden = true; }, reduzirMovimento ? 0 : 280);
+    if (concluirExibicao) {
+      exibidos += 1;
+      proximaExibicao += 1;
+      agendarMostrar(TOAST_ANUNCIO.intervaloMs);
+    } else {
+      agendarMostrar(15000);
+    }
+  }
+
+  function agendarOcultar(espera) {
+    window.clearTimeout(timerOcultar);
+    timerOcultar = window.setTimeout(function () { esconder(true); }, espera);
+  }
+
+  function mostrar() {
+    if (visivel || exibidos >= TOAST_ANUNCIO.maxPorVisita) return;
+    if (toastAnuncioBloqueado()) {
+      agendarMostrar(15000);
+      return;
+    }
+    const anuncio = ANUNCIOS[proximoAnuncioToast(proximaExibicao)];
+    if (!anuncio) return;
+    exibicaoAtual = proximaExibicao;
+    const externo = /^https?:\/\//i.test(anuncio.link);
+    const atributos = externo ? ' target="_blank" rel="sponsored nofollow noopener"' : "";
+    toast.innerHTML =
+      '<div class="anuncio-toast-topo"><span class="anuncio-selo">' + escapar(anuncio.selo || "Anúncio") + "</span>" +
+      '<button type="button" class="anuncio-toast-fechar" data-fechar-anuncio-toast aria-label="Fechar anúncio">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+      "<strong>" + escapar(anuncio.titulo) + "</strong>" +
+      "<p>" + escapar(anuncio.texto) + "</p>" +
+      '<a class="anuncio-botao anuncio-toast-botao" data-acao-anuncio-toast href="' + escapar(anuncio.link) + '"' + atributos + ">" + escapar(anuncio.botao) + "</a>";
+    toast.hidden = false;
+    visivel = true;
+    window.requestAnimationFrame(function () {
+      if (visivel) toast.classList.add("visivel");
+    });
+    agendarOcultar(TOAST_ANUNCIO.visivelMs);
+  }
+
+  toast.addEventListener("click", function (evento) {
+    if (evento.target.closest("[data-fechar-anuncio-toast]")) {
+      try {
+        localStorage.setItem(chaveSilencio, String(Date.now() + TOAST_ANUNCIO.silencioAposFecharMs));
+      } catch (e) {}
+      limparTimers();
+      visivel = false;
+      toast.classList.remove("visivel");
+      toast.hidden = true;
+      return;
+    }
+    if (evento.target.closest("[data-acao-anuncio-toast]")) esconder(true);
+  });
+  toast.addEventListener("mouseenter", function () { window.clearTimeout(timerOcultar); });
+  toast.addEventListener("mouseleave", function () { if (visivel) agendarOcultar(4000); });
+  toast.addEventListener("focusin", function () { window.clearTimeout(timerOcultar); });
+  toast.addEventListener("focusout", function () {
+    window.setTimeout(function () {
+      if (visivel && !toast.contains(document.activeElement)) agendarOcultar(4000);
+    }, 0);
+  });
+
+  document.addEventListener("focusin", function (evento) {
+    if (!visivel) return;
+    const form = document.getElementById("formPublicar");
+    const perfil = document.getElementById("perfilFundo");
+    if ((form && form.contains(evento.target)) || (perfil && perfil.contains(evento.target))) {
+      esconder(false);
+    }
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && visivel) esconder(false);
+  });
+  let checagemRolagem = false;
+  window.addEventListener("scroll", function () {
+    if (!visivel || checagemRolagem) return;
+    checagemRolagem = true;
+    window.requestAnimationFrame(function () {
+      checagemRolagem = false;
+      if (visivel && toastAnuncioBloqueado()) esconder(false);
+    });
+  }, { passive: true });
+
+  agendarMostrar(TOAST_ANUNCIO.primeiroAposMs);
+}
+
+window.VivaTrampoAnuncios = {
+  anuncios: ANUNCIOS,
+  rotacaoToast: ANUNCIOS_TOAST,
+  divulgacao: ANUNCIO_DIVULGACAO,
+  configuracaoToast: TOAST_ANUNCIO,
+  proximoAnuncioToast: proximoAnuncioToast,
+  toastAnuncioBloqueado: toastAnuncioBloqueado
+};
 
 function normalizar(texto) {
   return String(texto || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -932,4 +1128,5 @@ atualizarBotaoPerfil();
 })();
 
 montarAnuncios();
+iniciarToastAnuncio();
 carregarDados(false);

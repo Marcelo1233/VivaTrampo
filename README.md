@@ -50,14 +50,29 @@ A rodada diária ainda não lê denúncias automaticamente.
 
 ## Anúncios
 
-O site tem dois espaços de anúncio, fora da lista de oportunidades: um entre os
-resultados e a seção Publicar, e outro no fim da página, antes do rodapé. Todo
-anúncio mostra o selo "Anúncio" bem visível, para não misturar com oportunidade
-de verdade. Por enquanto os dois são anúncio da casa: publicar oportunidade de
-graça e chamar empresa para anunciar.
+O site tem dois espaços fixos de anúncio, fora da lista de oportunidades: um
+entre os resultados e a seção Publicar, e outro no fim da página, antes do
+rodapé. O segundo espaço é o anúncio de divulgação paga do próprio VivaTrampo,
+chamando empresa ou pessoa para aparecer no site. Todo anúncio mostra o selo
+"Anúncio" bem visível, para não misturar com oportunidade de verdade.
 
-Para trocar um anúncio da casa por link de afiliado ou patrocinador, edite a
-lista `ANUNCIOS` no começo do `app.js`. Cada anúncio tem `selo`, `titulo`,
-`texto`, `botao` e `link`. Troque título, texto, botão e link pelo do afiliado
-ou patrocinador. Link externo ganha `rel="sponsored nofollow"` e abre em nova
-aba sozinho. Mantenha o selo "Anúncio" e não coloque promessa de ganho.
+Também tem um toast de anúncio, aquele card pequeno no canto de baixo da tela
+que aparece depois de um tempo, fica alguns segundos e some sozinho. Ele mostra
+os anúncios comuns da rotação e, depois de cada 3 anúncios mostrados, o próximo
+é o banner de divulgação paga, o mesmo do segundo espaço fixo. O toast tem botão
+de fechar bem visível. Fechar cala o toast por 7 dias naquele navegador. Ele não
+aparece logo ao abrir a página, nem com o perfil aberto, nem enquanto a pessoa
+está na seção Publicar ou preenchendo o formulário. São no máximo 4 toasts por
+visita, com intervalo longo entre um e outro.
+
+Para trocar um anúncio da casa por link de afiliado ou anunciante pagante, edite
+a lista `ANUNCIOS` no começo do `app.js`. Cada anúncio tem `selo`, `titulo`,
+`texto`, `botao` e `link`. Para o anunciante entrar também no toast, adicione o
+nome dele na lista `ANUNCIOS_TOAST`, logo abaixo de `ANUNCIOS`. O banner de
+divulgação paga é a entrada `divulgacao` de `ANUNCIOS` e fica fora de
+`ANUNCIOS_TOAST`, porque ele entra sozinho na rotação. Para mudar a frequência
+de 3 em 3, altere `aCada` em `TOAST_ANUNCIO`, também no começo do `app.js`. Lá
+também ficam o tempo até o primeiro toast, quanto tempo ele fica na tela, o
+intervalo entre um e outro e o limite por visita. Link externo ganha
+`rel="sponsored nofollow"` e abre em nova aba sozinho. Mantenha o selo
+"Anúncio" e não coloque promessa de ganho.
