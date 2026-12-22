@@ -124,7 +124,14 @@ button{cursor:pointer}
 .passos{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:18px}
 .passos strong{font-size:16px}
 .passos p{margin:7px 0 0;color:#3d4740}
-.regra{margin:24px 0 0;font-weight:700;color:var(--verde-escuro)}
+.cf-intro{margin:10px 0 0;max-width:820px;color:#2c3a30;line-height:1.6}
+.cf-grade article{background:#fff;border:1px solid #d2e4d7;border-radius:10px;padding:18px}
+.cf-grade h3{margin:0;font-size:16px;color:var(--verde-escuro)}
+.cf-grade p{line-height:1.55}
+.cf-grade a{color:var(--verde);font-weight:700}
+.cf-alerta{margin-top:22px;background:#fff8e1;border:1px solid #e6c34a;border-left:6px solid var(--amarelo);border-radius:10px;padding:18px 20px}
+.cf-alerta strong{font-size:18px;color:#5c4700}
+.cf-alerta p{margin:7px 0 0;color:#4a3d12;line-height:1.6}
 .rodape{margin-top:36px;border-top:1px solid var(--borda);background:#fff}
 .rodape-linha{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;padding:22px 0;color:var(--cinza);font-size:14px}
 .logo-rodape{font-size:20px}
