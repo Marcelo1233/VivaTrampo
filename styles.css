@@ -88,8 +88,14 @@ button{cursor:pointer}
 
 /* Cards */
 .grade{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
-.card{background:#fff;border:1px solid var(--borda);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:9px;cursor:pointer}
-.card:hover{border-color:#a9c6b2}
+.card{position:relative;background:#fff;border:1px solid var(--borda);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:9px;cursor:pointer;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+@media (hover:hover) and (pointer:fine){
+  .card:hover,.card:focus-within{border-color:#a9c6b2;transform:translateY(-3px) scale(1.02);box-shadow:0 10px 24px rgba(6,78,46,.14);z-index:1}
+}
+@media (prefers-reduced-motion:reduce){
+  .card{transition:none}
+  .card:hover,.card:focus-within{transform:none}
+}
 .card.vista{background:#fbfcfa}
 .card.vista h3,.card.vista .card-empresa{color:#7a857d}
 .card-topo{display:flex;align-items:center;justify-content:space-between;gap:10px}
