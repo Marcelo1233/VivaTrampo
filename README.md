@@ -29,14 +29,16 @@ Depois abra http://localhost:8000 no navegador.
 ## Publicar oportunidade
 
 A seção "Publicar oportunidade" tem formulário dentro do site com tipo, área, título,
-empresa, contato, remuneração, prazo, descrição e confirmação. Ao enviar, o site copia
-os dados e abre o formulário oficial do Google Forms para a pessoa colar, conferir e
-confirmar o envio lá: https://docs.google.com/forms/d/e/1FAIpQLSdi-xKLP-l9-2UlarNrgEFdHjsGx77PcRgqpHJ1vbeeeleYag/viewform
-(formId 1iZPEzlQciu_Br9WJgeIsZEQ_IUnge7Bvr6h9z9ajXYc). Isso é assim porque a API do
-Google Forms não expõe os campos de envio direto e a rota antiga api/publicar.js depende
-de variáveis na Vercel que não foram configuradas. O site não mostra sucesso falso: a
-confirmação explica que falta confirmar no formulário oficial. Depois do envio, a
-rodada diária confere as respostas, aprova as dentro das regras e cadastra no site.
+empresa, contato, remuneração, prazo, descrição e confirmação. O envio acontece sem
+sair da página: o site manda os dados para a função `api/publicar.js` na Vercel, que
+valida os campos e envia por trás para o formulário oficial do Google Forms do usuário:
+https://docs.google.com/forms/d/e/1FAIpQLSdi-xKLP-l9-2UlarNrgEFdHjsGx77PcRgqpHJ1vbeeeleYag/viewform
+(formId 1iZPEzlQciu_Br9WJgeIsZEQ_IUnge7Bvr6h9z9ajXYc). A função lê os identificadores
+de cada pergunta na página pública do formulário na hora do envio, então não precisa
+de chave, variável de ambiente nem login. A confirmação na página só aparece depois
+que o Google aceita o envio. Se falhar, o site mostra o erro e mantém os dados no
+formulário para tentar de novo. Depois do envio, a rodada diária confere as respostas,
+aprova as dentro das regras e cadastra no site.
 
 ## Denúncias
 

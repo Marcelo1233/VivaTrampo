@@ -715,14 +715,19 @@ atualizarBotaoPerfil();
 })();
 
 
-/* Publicar oportunidade: formulário no site, envio final no Google Forms oficial. */
+/* Publicar oportunidade: envio dentro do site, sem sair da página. */
 (function () {
   const form = document.getElementById("formPublicar");
   if (!form) return;
   const erro = document.getElementById("pubErro");
   const sucesso = document.getElementById("pubSucesso");
-  const LINK_FORMS = "https://docs.google.com/forms/d/e/1FAIpQLSdi-xKLP-l9-2UlarNrgEFdHjsGx77PcRgqpHJ1vbeeeleYag/viewform";
+  const botao = form.querySelector('button[type="submit"]');
   function valor(id) { return document.getElementById(id).value.trim(); }
+  function mostrarErro(mensagem, campo) {
+    erro.textContent = mensagem;
+    erro.hidden = false;
+    if (campo) document.getElementById(campo).focus();
+  }
   form.addEventListener("submit", function (evento) {
     evento.preventDefault();
     const campos = [
@@ -735,36 +740,52 @@ atualizarBotaoPerfil();
     ];
     for (let i = 0; i < campos.length; i++) {
       if (!valor(campos[i][0])) {
-        erro.textContent = campos[i][1];
-        erro.hidden = false;
-        document.getElementById(campos[i][0]).focus();
+        mostrarErro(campos[i][1], campos[i][0]);
         return;
       }
     }
     if (!document.getElementById("pubConfirmacao").checked) {
-      erro.textContent = "Confirme que é home office, para iniciantes e que ninguém paga pra se candidatar.";
-      erro.hidden = false;
-      document.getElementById("pubConfirmacao").focus();
+      mostrarErro("Confirme que é home office, para iniciantes e que ninguém paga pra se candidatar.", "pubConfirmacao");
       return;
     }
     erro.hidden = true;
-    const resumo = [
-      "Tipo: " + valor("pubTipo"),
-      "Área: " + valor("pubArea"),
-      "Título: " + valor("pubTitulo"),
-      "Empresa ou nome: " + valor("pubEmpresa"),
-      "Contato: " + valor("pubContato"),
-      valor("pubRemuneracao") ? "Remuneração: " + valor("pubRemuneracao") : "",
-      valor("pubPrazo") ? "Prazo: " + valor("pubPrazo") : "",
-      "Descrição: " + valor("pubDescricao")
-    ].filter(Boolean).join("\n");
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(resumo).catch(function () {});
-    }
-    window.open(LINK_FORMS, "_blank", "noopener");
-    form.hidden = true;
-    sucesso.hidden = false;
-    sucesso.scrollIntoView({ behavior: "smooth", block: "center" });
+    botao.disabled = true;
+    botao.textContent = "Enviando...";
+    fetch("/api/publicar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        tipo: valor("pubTipo"),
+        area: valor("pubArea"),
+        titulo: valor("pubTitulo"),
+        empresa: valor("pubEmpresa"),
+        contato: valor("pubContato"),
+        remuneracao: valor("pubRemuneracao"),
+        prazo: valor("pubPrazo"),
+        descricao: valor("pubDescricao"),
+        confirmacao: true,
+        site: document.getElementById("pubSite").value
+      })
+    })
+      .then(function (resposta) {
+        return resposta.json().catch(function () { return {}; }).then(function (dados) {
+          if (!resposta.ok || !dados.ok) {
+            throw new Error(dados.erro || "Não deu pra enviar agora. Tenta de novo em instantes.");
+          }
+        });
+      })
+      .then(function () {
+        form.hidden = true;
+        sucesso.hidden = false;
+        sucesso.scrollIntoView({ behavior: "smooth", block: "center" });
+      })
+      .catch(function (e) {
+        mostrarErro(e.message || "Não deu pra enviar agora. Tenta de novo em instantes.");
+      })
+      .finally(function () {
+        botao.disabled = false;
+        botao.textContent = "Enviar para conferência";
+      });
   });
   document.getElementById("pubVoltar").addEventListener("click", function () {
     irParaResultados();
