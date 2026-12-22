@@ -385,3 +385,17 @@ body.perfil-aberto{overflow:hidden}
 .publicar-sucesso-acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .publicar-outra{min-height:46px;border:1px solid var(--verde);background:#fff;color:var(--verde-escuro);border-radius:9px;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer}
 @media (max-width:640px){.publicar-grade{grid-template-columns:1fr}.publicar-sucesso-acoes>*{flex:1 1 100%}}
+
+/* Espaços de anúncio: fora da lista, sem cobrir conteúdo */
+.anuncio{margin:36px 0 0;background:#fff;border:1px solid var(--borda);border-left:6px solid var(--amarelo);border-radius:12px;padding:22px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.anuncio-selo{flex:none;background:#fff3c4;color:#5c4700;border:1px solid #e6c34a;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.anuncio-texto{flex:1 1 320px;min-width:0}
+.anuncio-texto strong{display:block;font-size:19px;line-height:1.25;color:var(--verde-escuro)}
+.anuncio-texto p{margin:6px 0 0;color:#3d4740;line-height:1.55}
+.anuncio-botao{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:48px;background:var(--verde);color:#fff;font-weight:800;text-decoration:none;padding:13px 20px;border-radius:9px}
+.anuncio-botao:hover{background:var(--verde-escuro)}
+@media (max-width:620px){
+  .anuncio{padding:20px;gap:12px}
+  .anuncio-texto{flex-basis:100%}
+  .anuncio-botao{width:100%;padding:15px 18px}
+}

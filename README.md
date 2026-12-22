@@ -47,3 +47,17 @@ https://docs.google.com/forms/d/e/1FAIpQLSclfZPg9ef6lne1fXjzL_oa2MuVdNPctRWmhMcX
 (formId 13HZQRfw-jhrozxrSnIdNzoaIB-UAg9vbilk2nDlimhA). O clique copia título e link do card
 para a pessoa colar no formulário. Quem lê é o dono do formulário no Google Forms.
 A rodada diária ainda não lê denúncias automaticamente.
+
+## Anúncios
+
+O site tem dois espaços de anúncio, fora da lista de oportunidades: um entre os
+resultados e a seção Publicar, e outro no fim da página, antes do rodapé. Todo
+anúncio mostra o selo "Anúncio" bem visível, para não misturar com oportunidade
+de verdade. Por enquanto os dois são anúncio da casa: publicar oportunidade de
+graça e chamar empresa para anunciar.
+
+Para trocar um anúncio da casa por link de afiliado ou patrocinador, edite a
+lista `ANUNCIOS` no começo do `app.js`. Cada anúncio tem `selo`, `titulo`,
+`texto`, `botao` e `link`. Troque título, texto, botão e link pelo do afiliado
+ou patrocinador. Link externo ganha `rel="sponsored nofollow"` e abre em nova
+aba sozinho. Mantenha o selo "Anúncio" e não coloque promessa de ganho.

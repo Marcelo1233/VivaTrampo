@@ -1,3 +1,23 @@
+// Anúncios do site: para trocar o anúncio da casa por link de afiliado ou
+// patrocinador, edite só esta lista. Mantenha o selo "Anúncio" visível.
+// Link externo ganha rel="sponsored nofollow" e abre em nova aba sozinho.
+const ANUNCIOS = {
+  publicar: {
+    selo: "Anúncio",
+    titulo: "Tem vaga, projeto ou parceria home office?",
+    texto: "Publique de graça no VivaTrampo e apareça para quem está começando e procura trabalho de casa. Passa por conferência antes de entrar na lista.",
+    botao: "Publicar de graça",
+    link: "#publicar"
+  },
+  patrocinador: {
+    selo: "Anúncio",
+    titulo: "Quer anunciar no VivaTrampo?",
+    texto: "Este espaço é para empresa que quer aparecer para quem procura trabalho home office. Por enquanto, o caminho é publicar sua oportunidade de graça na seção Publicar.",
+    botao: "Publicar oportunidade",
+    link: "#publicar"
+  }
+};
+
 const POR_PAGINA = 12;
 const CHAVE_ESTADO = "vivatrampo-estado-v1";
 
@@ -116,6 +136,20 @@ function escapar(texto) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+function montarAnuncios() {
+  document.querySelectorAll("[data-anuncio]").forEach(function (espaco) {
+    const anuncio = ANUNCIOS[espaco.dataset.anuncio];
+    if (!anuncio) { espaco.hidden = true; return; }
+    const externo = /^https?:\/\//i.test(anuncio.link);
+    const atributos = externo ? ' target="_blank" rel="sponsored nofollow noopener"' : "";
+    espaco.innerHTML =
+      '<span class="anuncio-selo">' + escapar(anuncio.selo || "Anúncio") + "</span>" +
+      '<div class="anuncio-texto"><strong>' + escapar(anuncio.titulo) + "</strong>" +
+      "<p>" + escapar(anuncio.texto) + "</p></div>" +
+      '<a class="anuncio-botao" href="' + escapar(anuncio.link) + '"' + atributos + ">" + escapar(anuncio.botao) + "</a>";
+  });
 }
 
 function normalizar(texto) {
@@ -897,4 +931,5 @@ atualizarBotaoPerfil();
   });
 })();
 
+montarAnuncios();
 carregarDados(false);
