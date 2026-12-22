@@ -85,6 +85,7 @@ button{cursor:pointer}
 .filtros select{border:1px solid var(--borda);border-radius:8px;background:#fff;color:var(--tinta);padding:9px 10px;max-width:220px}
 .limpar{margin-left:auto;background:none;border:1px solid var(--borda);border-radius:8px;padding:9px 14px;font-weight:700;color:var(--verde-escuro)}
 .limpar:hover{border-color:var(--verde)}
+.limpar.destaque{background:var(--amarelo);border-color:var(--amarelo);color:var(--tinta)}
 
 /* Cards */
 .grade{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}

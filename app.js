@@ -153,10 +153,18 @@ function preencherSelect(select, valores, rotulos) {
   });
 }
 
+function limparFiltrosSecundarios() {
+  els.busca.value = "";
+  els.categoria.value = "";
+  els.fonte.value = "";
+  els.status.value = "";
+}
+
 function montarChips() {
   els.chips.addEventListener("click", function (evento) {
     const chip = evento.target.closest("[data-chip-tipo]");
     if (!chip) return;
+    limparFiltrosSecundarios();
     tipoAtual = chip.dataset.chipTipo;
     pagina = 1;
     renderizar();
@@ -319,10 +327,18 @@ function renderizar() {
 
   els.grade.innerHTML = daPagina.map(cardHtml).join("");
   els.vazio.hidden = lista.length !== 0;
+  const filtrosAtivos = [];
+  if (els.busca.value.trim()) filtrosAtivos.push("busca por " + els.busca.value.trim());
+  if (els.categoria.value) filtrosAtivos.push("área " + (ROTULOS_CATEGORIA[els.categoria.value] || els.categoria.value));
+  if (els.fonte.value) filtrosAtivos.push("fonte " + els.fonte.value);
+  if (els.status.value) filtrosAtivos.push("minha lista: " + els.status.options[els.status.selectedIndex].textContent.toLowerCase());
+  const botaoLimpar = document.getElementById("limparFiltros");
+  if (botaoLimpar) botaoLimpar.classList.toggle("destaque", filtrosAtivos.length > 0);
+  const avisoFiltro = filtrosAtivos.length ? " Filtro ativo: " + filtrosAtivos.join(", ") + ". Use Limpar filtros para ver tudo." : "";
   if (lista.length === 0) {
-    els.resumo.textContent = "Nenhuma oportunidade encontrada.";
+    els.resumo.textContent = "Nenhuma oportunidade encontrada." + avisoFiltro;
   } else {
-    els.resumo.textContent = "Mostrando " + (inicio + 1) + " a " + (inicio + daPagina.length) + " de " + lista.length + (lista.length === 1 ? " oportunidade." : " oportunidades.");
+    els.resumo.textContent = "Mostrando " + (inicio + 1) + " a " + (inicio + daPagina.length) + " de " + lista.length + (lista.length === 1 ? " oportunidade." : " oportunidades.") + avisoFiltro;
   }
   renderizarPaginacao(totalPaginas);
   document.querySelectorAll("[data-busca-rapida]").forEach(function (botao) {
@@ -336,6 +352,7 @@ function irParaResultados() {
 }
 
 function definirTipo(tipo) {
+  limparFiltrosSecundarios();
   tipoAtual = tipo;
   pagina = 1;
   renderizar();
