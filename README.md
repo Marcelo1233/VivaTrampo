@@ -28,12 +28,15 @@ Depois abra http://localhost:8000 no navegador.
 
 ## Publicar oportunidade
 
-A seção "Publicar oportunidade" envia o formulário para `/api/publicar`, que grava no Supabase com status `pendente` para análise antes de entrar na lista. Para ativar, configure na Vercel, em Settings, Environment Variables:
-
-- `SUPABASE_URL`: URL do projeto Supabase
-- `SUPABASE_SECRET_KEY`: chave secreta do Supabase, somente no servidor, nunca no código do site
-
-Depois de salvar as variáveis, faça um novo deploy.
+A seção "Publicar oportunidade" tem formulário dentro do site com tipo, área, título,
+empresa, contato, remuneração, prazo, descrição e confirmação. Ao enviar, o site copia
+os dados e abre o formulário oficial do Google Forms para a pessoa colar, conferir e
+confirmar o envio lá: https://docs.google.com/forms/d/e/1FAIpQLSdi-xKLP-l9-2UlarNrgEFdHjsGx77PcRgqpHJ1vbeeeleYag/viewform
+(formId 1iZPEzlQciu_Br9WJgeIsZEQ_IUnge7Bvr6h9z9ajXYc). Isso é assim porque a API do
+Google Forms não expõe os campos de envio direto e a rota antiga api/publicar.js depende
+de variáveis na Vercel que não foram configuradas. O site não mostra sucesso falso: a
+confirmação explica que falta confirmar no formulário oficial. Depois do envio, a
+rodada diária confere as respostas, aprova as dentro das regras e cadastra no site.
 
 ## Denúncias
 

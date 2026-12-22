@@ -149,11 +149,69 @@
         <li>Depois de aprovada, fica na lista por 7 dias.</li>
       </ul>
     </div>
-    <div class="publicar-cta">
-      <strong>Leva menos de 2 minutos</strong>
-      <p>Preenche o formulário com tipo, área, título, contato e descrição. Sem login e sem pagar nada.</p>
-      <a class="botao-publicar" href="https://docs.google.com/forms/d/e/1FAIpQLSdi-xKLP-l9-2UlarNrgEFdHjsGx77PcRgqpHJ1vbeeeleYag/viewform" target="_blank" rel="noopener noreferrer">Publicar oportunidade</a>
-      <small>Depois de enviar, a gente confere e coloca na lista na próxima atualização.</small>
+    <div class="publicar-formulario">
+      <form id="formPublicar" novalidate>
+        <div class="publicar-grade">
+          <label>Tipo
+            <select id="pubTipo" required>
+              <option value="">Escolha</option>
+              <option>Vaga de emprego</option>
+              <option>Projeto</option>
+              <option>Programa de afiliados</option>
+              <option>Parceria</option>
+            </select>
+          </label>
+          <label>Área
+            <select id="pubArea" required>
+              <option value="">Escolha</option>
+              <option>Programação</option>
+              <option>Administrativo</option>
+              <option>Atendimento</option>
+              <option>Social media</option>
+              <option>Vídeo</option>
+              <option>Tráfego pago</option>
+              <option>Design</option>
+              <option>Conteúdo</option>
+              <option>Vendas</option>
+              <option>Outros</option>
+            </select>
+          </label>
+          <label>Título da oportunidade
+            <input id="pubTitulo" type="text" maxlength="120" required placeholder="Ex.: Desenvolvedor júnior home office">
+          </label>
+          <label>Empresa ou seu nome
+            <input id="pubEmpresa" type="text" maxlength="80" required>
+          </label>
+          <label>Link, e-mail ou WhatsApp para se candidatar
+            <input id="pubContato" type="text" maxlength="200" required placeholder="É por aqui que a pessoa se candidata, sempre de graça">
+          </label>
+          <label>Remuneração, se tiver
+            <input id="pubRemuneracao" type="text" maxlength="80" placeholder="Ex.: R$ 2.500 por mês">
+          </label>
+          <label>Prazo, se tiver
+            <input id="pubPrazo" type="date">
+          </label>
+        </div>
+        <label>Descrição e requisitos
+          <textarea id="pubDescricao" rows="4" maxlength="1500" required placeholder="O que a pessoa vai fazer, o que precisa saber e como se candidatar de graça"></textarea>
+        </label>
+        <label class="publicar-confirmacao">
+          <input id="pubConfirmacao" type="checkbox" required>
+          <span>Confirmo que é home office, para iniciantes e que ninguém paga pra se candidatar ou conseguir o cliente.</span>
+        </label>
+        <p class="publicar-erro" id="pubErro" hidden></p>
+        <button type="submit" class="botao-publicar">Enviar para conferência</button>
+        <small>Ao enviar, abrimos o formulário oficial já com seus dados copiados para colar e confirmar. Sem login e sem pagar nada.</small>
+      </form>
+      <div class="publicar-sucesso" id="pubSucesso" hidden>
+        <strong>Falta um passo pra terminar.</strong>
+        <p>Seus dados foram copiados e o formulário oficial abriu em outra aba. Cole os dados, confira e toque em enviar lá. Só depois desse envio a publicação chega pra gente.</p>
+        <p>Depois de enviada, ela passa por conferência. Se estiver dentro das regras, entra na lista na próxima atualização e fica 7 dias no ar.</p>
+        <div class="publicar-sucesso-acoes">
+          <button type="button" class="botao-publicar" id="pubVoltar">Voltar para as oportunidades</button>
+          <button type="button" class="publicar-outra" id="pubOutra">Publicar outra</button>
+        </div>
+      </div>
     </div>
   </section>
 

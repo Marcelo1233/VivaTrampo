@@ -362,3 +362,17 @@ body.perfil-aberto{overflow:hidden}
 .card-acoes .denunciar{color:#8a4b00;text-decoration:none}
 
 .card-acoes .acao{display:inline-flex;align-items:center;justify-content:center;min-height:40px}
+
+.publicar-formulario{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:20px}
+.publicar-formulario form{display:grid;gap:14px}
+.publicar-grade{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.publicar-formulario label{display:grid;gap:6px;font-weight:700;color:#17351f}
+.publicar-formulario input,.publicar-formulario select,.publicar-formulario textarea{min-height:46px;border:1px solid var(--borda);border-radius:8px;padding:10px 12px;font:inherit;font-weight:400;background:#fff;width:100%;box-sizing:border-box}
+.publicar-confirmacao{display:flex!important;grid-template-columns:none;align-items:flex-start;gap:10px;font-weight:600!important}
+.publicar-confirmacao input{width:22px;height:22px;min-height:22px;flex:0 0 auto;margin-top:2px}
+.publicar-erro{color:#9c1c1c;font-weight:700;margin:0}
+.publicar-formulario small{color:var(--cinza)}
+.publicar-sucesso{background:#e8f4ec;border:1px solid #9fd3ae;border-radius:10px;padding:18px}
+.publicar-sucesso-acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.publicar-outra{min-height:46px;border:1px solid var(--verde);background:#fff;color:var(--verde-escuro);border-radius:9px;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer}
+@media (max-width:640px){.publicar-grade{grid-template-columns:1fr}.publicar-sucesso-acoes>*{flex:1 1 100%}}

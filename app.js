@@ -714,4 +714,67 @@ atualizarBotaoPerfil();
   topo.addEventListener("pointerleave", function () { sobreTopo = false; });
 })();
 
+
+/* Publicar oportunidade: formulário no site, envio final no Google Forms oficial. */
+(function () {
+  const form = document.getElementById("formPublicar");
+  if (!form) return;
+  const erro = document.getElementById("pubErro");
+  const sucesso = document.getElementById("pubSucesso");
+  const LINK_FORMS = "https://docs.google.com/forms/d/e/1FAIpQLSdi-xKLP-l9-2UlarNrgEFdHjsGx77PcRgqpHJ1vbeeeleYag/viewform";
+  function valor(id) { return document.getElementById(id).value.trim(); }
+  form.addEventListener("submit", function (evento) {
+    evento.preventDefault();
+    const campos = [
+      ["pubTipo", "Escolha o tipo da oportunidade."],
+      ["pubArea", "Escolha a área."],
+      ["pubTitulo", "Coloque o título da oportunidade."],
+      ["pubEmpresa", "Coloque a empresa ou seu nome."],
+      ["pubContato", "Coloque o link, e-mail ou WhatsApp para se candidatar."],
+      ["pubDescricao", "Conte a descrição e os requisitos."]
+    ];
+    for (let i = 0; i < campos.length; i++) {
+      if (!valor(campos[i][0])) {
+        erro.textContent = campos[i][1];
+        erro.hidden = false;
+        document.getElementById(campos[i][0]).focus();
+        return;
+      }
+    }
+    if (!document.getElementById("pubConfirmacao").checked) {
+      erro.textContent = "Confirme que é home office, para iniciantes e que ninguém paga pra se candidatar.";
+      erro.hidden = false;
+      document.getElementById("pubConfirmacao").focus();
+      return;
+    }
+    erro.hidden = true;
+    const resumo = [
+      "Tipo: " + valor("pubTipo"),
+      "Área: " + valor("pubArea"),
+      "Título: " + valor("pubTitulo"),
+      "Empresa ou nome: " + valor("pubEmpresa"),
+      "Contato: " + valor("pubContato"),
+      valor("pubRemuneracao") ? "Remuneração: " + valor("pubRemuneracao") : "",
+      valor("pubPrazo") ? "Prazo: " + valor("pubPrazo") : "",
+      "Descrição: " + valor("pubDescricao")
+    ].filter(Boolean).join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(resumo).catch(function () {});
+    }
+    window.open(LINK_FORMS, "_blank", "noopener");
+    form.hidden = true;
+    sucesso.hidden = false;
+    sucesso.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  document.getElementById("pubVoltar").addEventListener("click", function () {
+    irParaResultados();
+  });
+  document.getElementById("pubOutra").addEventListener("click", function () {
+    form.reset();
+    sucesso.hidden = true;
+    form.hidden = false;
+    document.getElementById("pubTipo").focus();
+  });
+})();
+
 carregarDados(false);
