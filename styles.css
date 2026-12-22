@@ -346,3 +346,8 @@ body.perfil-aberto{overflow:hidden}
   .rodape-alerta{padding:14px 16px}
   .rodape-fim{flex-direction:column;gap:4px}
 }
+
+.buscas-rapidas{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;color:#eafff1;font-size:.92rem}
+.buscas-rapidas button{min-height:40px;padding:8px 12px;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:transparent;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.buscas-rapidas button small{font-weight:600;opacity:.85}
+.buscas-rapidas button:hover,.buscas-rapidas button.ativo{background:#ffc400;border-color:#ffc400;color:#17351f}

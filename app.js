@@ -35,6 +35,58 @@ const els = {
   resultados: document.getElementById("resultados")
 };
 
+let dadosCarregados = false;
+let aplicandoUrl = false;
+
+function lerEstadoUrl() {
+  const p = new URLSearchParams(window.location.search);
+  return {
+    busca: p.get("q") || "",
+    tipo: p.get("tipo") || "",
+    categoria: p.get("area") || "",
+    fonte: p.get("fonte") || "",
+    status: p.get("lista") || "",
+    ordenacao: p.get("ordem") || "recentes",
+    pagina: Math.max(1, parseInt(p.get("pagina"), 10) || 1),
+    temParametros: ["q","tipo","area","fonte","lista","ordem","pagina"].some(function (k) { return p.has(k); })
+  };
+}
+
+function aplicarEstadoUrl(estadoUrl) {
+  aplicandoUrl = true;
+  els.busca.value = estadoUrl.busca;
+  tipoAtual = ["emprego","projeto","afiliado","parceria"].indexOf(estadoUrl.tipo) !== -1 ? estadoUrl.tipo : "";
+  els.categoria.value = Array.from(els.categoria.options).some(function (o) { return o.value === estadoUrl.categoria; }) ? estadoUrl.categoria : "";
+  els.fonte.value = Array.from(els.fonte.options).some(function (o) { return o.value === estadoUrl.fonte; }) ? estadoUrl.fonte : "";
+  els.status.value = ["nao-vistas","vistas","favoritas","candidatadas","descartadas"].indexOf(estadoUrl.status) !== -1 ? estadoUrl.status : "";
+  els.ordenacao.value = ["recentes","remuneracao","prazo","titulo"].indexOf(estadoUrl.ordenacao) !== -1 ? estadoUrl.ordenacao : "recentes";
+  pagina = estadoUrl.pagina;
+  aplicandoUrl = false;
+}
+
+function atualizarUrl() {
+  if (!dadosCarregados || aplicandoUrl) return;
+  const p = new URLSearchParams();
+  if (els.busca.value.trim()) p.set("q", els.busca.value.trim());
+  if (tipoAtual) p.set("tipo", tipoAtual);
+  if (els.categoria.value) p.set("area", els.categoria.value);
+  if (els.fonte.value) p.set("fonte", els.fonte.value);
+  if (els.status.value) p.set("lista", els.status.value);
+  if (els.ordenacao.value && els.ordenacao.value !== "recentes") p.set("ordem", els.ordenacao.value);
+  if (pagina > 1) p.set("pagina", String(pagina));
+  const query = p.toString();
+  const destino = window.location.pathname + (query ? "?" + query : "") + window.location.hash;
+  if (destino !== window.location.pathname + window.location.search + window.location.hash) {
+    window.history.replaceState(null, "", destino);
+  }
+}
+
+window.addEventListener("popstate", function () {
+  if (!dadosCarregados) return;
+  aplicarEstadoUrl(lerEstadoUrl());
+  renderizar();
+});
+
 function carregarEstado() {
   try {
     return JSON.parse(localStorage.getItem(CHAVE_ESTADO)) || {};
@@ -151,15 +203,16 @@ function filtrar() {
     if (ordem === "titulo") return a.titulo.localeCompare(b.titulo, "pt-BR");
     if (ordem === "remuneracao") {
       const diferenca = (b.remuneracao ? 1 : 0) - (a.remuneracao ? 1 : 0);
-      return diferenca !== 0 ? diferenca : b.id - a.id;
+      if (diferenca !== 0) return diferenca;
     }
     if (ordem === "prazo") {
       if (a.prazo && b.prazo) return a.prazo.localeCompare(b.prazo);
       if (a.prazo) return -1;
       if (b.prazo) return 1;
-      return b.id - a.id;
     }
-    return b.id - a.id;
+    const dataA = a.data_busca ? new Date(a.data_busca).getTime() : 0;
+    const dataB = b.data_busca ? new Date(b.data_busca).getTime() : 0;
+    return dataB !== dataA ? dataB - dataA : b.id - a.id;
   });
 
   return lista;
@@ -226,6 +279,10 @@ function renderizar() {
     els.resumo.textContent = "Mostrando " + (inicio + 1) + " a " + (inicio + daPagina.length) + " de " + lista.length + (lista.length === 1 ? " oportunidade." : " oportunidades.");
   }
   renderizarPaginacao(totalPaginas);
+  document.querySelectorAll("[data-busca-rapida]").forEach(function (botao) {
+    botao.classList.toggle("ativo", normalizar(els.busca.value.trim()) === normalizar(botao.dataset.buscaRapida));
+  });
+  atualizarUrl();
 }
 
 function irParaResultados() {
@@ -250,6 +307,14 @@ function limparTudo() {
   renderizar();
 }
 
+document.querySelectorAll("[data-busca-rapida]").forEach(function (botao) {
+  botao.addEventListener("click", function () {
+    els.busca.value = botao.dataset.buscaRapida;
+    pagina = 1;
+    renderizar();
+    irParaResultados();
+  });
+});
 els.formBusca.addEventListener("submit", function (evento) {
   evento.preventDefault();
   pagina = 1;
@@ -337,6 +402,22 @@ function aplicarDados(dados) {
   const fontes = Array.from(new Set(dados.map(function (i) { return i.fonte; }).filter(Boolean))).sort(function (a, b) { return a.localeCompare(b, "pt-BR"); });
   preencherSelectPreservando(els.categoria, categorias, ROTULOS_CATEGORIA);
   preencherSelectPreservando(els.fonte, fontes, null);
+  document.querySelectorAll("[data-busca-contagem]").forEach(function (el) {
+    const termo = normalizar(el.dataset.buscaContagem);
+    const total = dados.filter(function (item) {
+      const texto = normalizar([item.titulo, item.empresa, item.fonte, item.requisitos, ROTULOS_CATEGORIA[item.categoria] || item.categoria].join(" "));
+      return termo.split(/\s+/).every(function (p) { return texto.includes(p); });
+    }).length;
+    el.textContent = "(" + total + ")";
+  });
+  if (!dadosCarregados) {
+    const estadoUrl = lerEstadoUrl();
+    aplicarEstadoUrl(estadoUrl);
+    dadosCarregados = true;
+    renderizar();
+    if (estadoUrl.temParametros && !window.location.hash) irParaResultados();
+    return;
+  }
   renderizar();
 }
 
