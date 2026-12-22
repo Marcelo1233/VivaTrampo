@@ -14,10 +14,9 @@ Site estático, sem build: `index.html`, `styles.css`, `app.js` e `data.json`.
 
 ## Foto do hero
 
-Mulher de blusa amarela sorrindo, com caneca rosa, trabalhando no laptop em casa.
-A imagem é carregada de forma remota, então o repositório fica só com arquivos de texto.
-A foto vai embutida no index.html para o site nao depender de link externo.
-Página de origem encontrada na busca de imagens: https://www.morgens.nl/?p=12634
+Mulher sorrindo trabalhando no laptop em casa, foto de Andrea Piacquadio no Pexels,
+com licença gratuita do Pexels: https://www.pexels.com/pt-br/foto/mulher-copo-taca-caneca-3915870/
+A foto vai embutida no index.html, otimizada para web, para o site não depender de link externo.
 
 ## Testar local
 
