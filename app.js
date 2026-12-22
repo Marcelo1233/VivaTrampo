@@ -30,6 +30,8 @@ const els = {
   grade: document.getElementById("grade"),
   vazio: document.getElementById("vazio"),
   paginacao: document.getElementById("paginacao"),
+  titulo: document.getElementById("tituloResultados"),
+  subtitulo: document.getElementById("subtituloResultados"),
   resumo: document.getElementById("resumoResultados"),
   chips: document.getElementById("chipsTipos"),
   resultados: document.getElementById("resultados")
@@ -317,8 +319,85 @@ function renderizarPaginacao(totalPaginas) {
   els.paginacao.innerHTML = html;
 }
 
+const NOMES_BUSCA_RAPIDA = {
+  "flutterflow": "FlutterFlow",
+  "bubble": "Bubble",
+  "vibe coding": "vibe coding",
+  "social media": "social media",
+  "atendimento": "atendimento"
+};
+const TITULOS_TIPO = {
+  emprego: "Vagas home office",
+  projeto: "Projetos home office",
+  afiliado: "Programas de afiliados",
+  parceria: "Parcerias home office"
+};
+const BASES_TIPO = {
+  emprego: "Vagas",
+  projeto: "Projetos",
+  afiliado: "Programas de afiliados",
+  parceria: "Parcerias"
+};
+const TITULOS_LISTA = {
+  "nao-vistas": "Oportunidades não vistas",
+  "vistas": "Oportunidades já vistas",
+  "favoritas": "Minhas favoritadas",
+  "candidatadas": "Já me candidatei",
+  "descartadas": "Oportunidades descartadas"
+};
+
+function atualizarTituloResultados() {
+  if (!els.titulo) return;
+  const busca = els.busca.value.trim();
+  const nomeRapido = NOMES_BUSCA_RAPIDA[normalizar(busca)];
+  const extras = [];
+  let titulo = "Oportunidades home office";
+  let tituloCompleto = titulo;
+
+  if (busca) {
+    const termo = nomeRapido || busca;
+    const termoCurto = termo.length > 48 ? termo.slice(0, 47).trimEnd() + "…" : termo;
+    const exibicao = nomeRapido ? termoCurto : "“" + termoCurto + "”";
+    const exibicaoCompleta = nomeRapido ? termo : "“" + termo + "”";
+    const base = BASES_TIPO[tipoAtual] || "Oportunidades";
+    titulo = base + " para " + exibicao;
+    tituloCompleto = base + " para " + exibicaoCompleta;
+  } else if (tipoAtual) {
+    titulo = TITULOS_TIPO[tipoAtual];
+    tituloCompleto = titulo;
+  } else if (els.categoria.value) {
+    titulo = "Oportunidades de " + (ROTULOS_CATEGORIA[els.categoria.value] || els.categoria.value);
+    tituloCompleto = titulo;
+  } else if (els.fonte.value) {
+    titulo = "Oportunidades via " + els.fonte.value;
+    tituloCompleto = titulo;
+  } else if (els.status.value) {
+    titulo = TITULOS_LISTA[els.status.value] || "Minha lista";
+    tituloCompleto = titulo;
+  }
+
+  if (els.categoria.value && (busca || tipoAtual)) {
+    extras.push("Área: " + (ROTULOS_CATEGORIA[els.categoria.value] || els.categoria.value));
+  }
+  if (els.fonte.value && (busca || tipoAtual || els.categoria.value)) {
+    extras.push("Fonte: " + els.fonte.value);
+  }
+  if (els.status.value && (busca || tipoAtual || els.categoria.value || els.fonte.value)) {
+    const rotulo = els.status.options[els.status.selectedIndex].textContent;
+    extras.push("Minha lista: " + rotulo.charAt(0).toLowerCase() + rotulo.slice(1));
+  }
+
+  els.titulo.textContent = titulo;
+  els.titulo.title = tituloCompleto !== titulo ? tituloCompleto : "";
+  if (els.subtitulo) {
+    els.subtitulo.textContent = extras.join(" · ");
+    els.subtitulo.hidden = extras.length === 0;
+  }
+}
+
 function renderizar() {
   sincronizarChips();
+  atualizarTituloResultados();
   const lista = filtrar();
   const totalPaginas = Math.max(1, Math.ceil(lista.length / POR_PAGINA));
   if (pagina > totalPaginas) pagina = totalPaginas;
@@ -342,7 +421,9 @@ function renderizar() {
   }
   renderizarPaginacao(totalPaginas);
   document.querySelectorAll("[data-busca-rapida]").forEach(function (botao) {
-    botao.classList.toggle("ativo", normalizar(els.busca.value.trim()) === normalizar(botao.dataset.buscaRapida));
+    const ativa = normalizar(els.busca.value.trim()) === normalizar(botao.dataset.buscaRapida);
+    botao.classList.toggle("ativo", ativa);
+    botao.setAttribute("aria-pressed", ativa ? "true" : "false");
   });
   atualizarUrl();
 }
@@ -372,7 +453,8 @@ function limparTudo() {
 
 document.querySelectorAll("[data-busca-rapida]").forEach(function (botao) {
   botao.addEventListener("click", function () {
-    els.busca.value = botao.dataset.buscaRapida;
+    const jaAtiva = normalizar(els.busca.value.trim()) === normalizar(botao.dataset.buscaRapida);
+    els.busca.value = jaAtiva ? "" : botao.dataset.buscaRapida;
     pagina = 1;
     renderizar();
     irParaResultados();

@@ -63,11 +63,11 @@
       </form>
       <div class="buscas-rapidas" aria-label="Buscas rápidas">
         <span>Busca rápida:</span>
-        <button type="button" data-busca-rapida="FlutterFlow">FlutterFlow <small data-busca-contagem="FlutterFlow"></small></button>
-        <button type="button" data-busca-rapida="Bubble">Bubble <small data-busca-contagem="Bubble"></small></button>
-        <button type="button" data-busca-rapida="vibe coding">Vibe coding <small data-busca-contagem="vibe coding"></small></button>
-        <button type="button" data-busca-rapida="social media">Social media <small data-busca-contagem="social media"></small></button>
-        <button type="button" data-busca-rapida="atendimento">Atendimento <small data-busca-contagem="atendimento"></small></button>
+        <button type="button" data-busca-rapida="FlutterFlow" aria-pressed="false">FlutterFlow <small data-busca-contagem="FlutterFlow"></small></button>
+        <button type="button" data-busca-rapida="Bubble" aria-pressed="false">Bubble <small data-busca-contagem="Bubble"></small></button>
+        <button type="button" data-busca-rapida="vibe coding" aria-pressed="false">Vibe coding <small data-busca-contagem="vibe coding"></small></button>
+        <button type="button" data-busca-rapida="social media" aria-pressed="false">Social media <small data-busca-contagem="social media"></small></button>
+        <button type="button" data-busca-rapida="atendimento" aria-pressed="false">Atendimento <small data-busca-contagem="atendimento"></small></button>
       </div>
       <p class="hero-numeros"><strong data-contagem="total">105</strong> oportunidades na lista hoje: <span id="resumoHero">vagas, projetos, afiliados e parcerias</span>.</p>
     </div>
@@ -102,7 +102,8 @@
   <section class="resultados" id="resultados">
     <div class="resultados-cabecalho">
       <div>
-        <h2>Oportunidades em destaque</h2>
+        <h2 id="tituloResultados">Oportunidades home office</h2>
+        <p class="subtitulo-resultados" id="subtituloResultados" hidden></p>
         <p id="resumoResultados">Carregando a lista.</p>
       </div>
       <div class="resultados-acoes">

@@ -70,8 +70,9 @@ button{cursor:pointer}
 .botao-atualizar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .botao-atualizar.girando svg{animation:girar .8s linear infinite}
 @keyframes girar{to{transform:rotate(360deg)}}
-.resultados h2,.como-funciona h2{margin:0;font-size:27px;letter-spacing:-.02em}
+.resultados h2,.como-funciona h2{margin:0;font-size:27px;line-height:1.2;letter-spacing:-.02em;overflow-wrap:anywhere}
 .resultados-cabecalho p{margin:5px 0 0;color:var(--cinza);font-variant-numeric:tabular-nums}
+.resultados-cabecalho .subtitulo-resultados{color:var(--verde-escuro);font-weight:700;overflow-wrap:anywhere}
 .link-botao{background:none;border:0;color:var(--verde);font-weight:700;padding:6px 2px;white-space:nowrap}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -172,6 +173,7 @@ button{cursor:pointer}
 }
 @media (max-width:620px){
   .resultados-cabecalho{align-items:flex-start;flex-direction:column}
+  .resultados h2{font-size:24px}
   .resultados-acoes{width:100%;justify-content:space-between}
   .container{width:calc(100% - 24px)}
   .topo-linha{gap:9px;min-height:58px;flex-wrap:wrap;padding-bottom:2px}
